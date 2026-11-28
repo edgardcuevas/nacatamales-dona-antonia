@@ -21,23 +21,6 @@ export function IconDefs() {
         </g>
       </symbol>
 
-      {/* Sello de marca. Sin la curva inferior que el anterior llevaba:
-          a 38px se leia como una cara sonriente. */}
-      <symbol id="icon-badge" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r="24" fill="#FFF4DC" />
-        <circle cx="24" cy="24" r="21" fill="none" stroke="#9E2B25" strokeWidth="3.5" />
-        <path
-          d="M24 12.2c2.9 0 4.8 2 6 4.4l6 13.2c1.7 3.7-.7 7.6-4.8 7.6H16.8c-4.1 0-6.5-3.9-4.8-7.6l6-13.2c1.2-2.4 3.1-4.4 6-4.4z"
-          fill="#C4841C"
-        />
-        <path d="M24 12.2c2.9 0 4.8 2 6 4.4l6 13.2c1.7 3.7-.7 7.6-4.8 7.6H24z" fill="#9C6111" />
-        <g stroke="#FFF4DC" fill="none" strokeLinecap="round">
-          <path d="M24 13v23.4" strokeWidth="1.6" opacity=".55" />
-          <path d="M14.2 28.2l8 5.2" strokeWidth="1.1" opacity=".42" />
-          <path d="M33.8 28.2l-8 5.2" strokeWidth="1.1" opacity=".42" />
-        </g>
-      </symbol>
-
       {/* Hoja de plátano: ingrediente fresco.
           Antes `icon-leaf` hacia doble trabajo (horario e ingrediente).
           El horario paso a `icon-reloj`; ver Home.jsx y Nosotros.jsx. */}

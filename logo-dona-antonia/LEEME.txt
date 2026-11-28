@@ -1,0 +1,14 @@
+Logo Nacatamales de Doña Antonia (redibujado a partir del mural)
+
+logo-principal     título + emblema (portada)
+logo-con-eslogan   versión completa
+emblema            plato y cinta, sin "Nacatamales" (menú)
+icono / favicon    solo el plato
+
+Usa los .svg en la web; los .png tienen fondo transparente.
+Los textos ya son trazos: no hay que cargar fuentes.
+
+Colores: rojo #D3252B, verde #0F3D22, verde claro #BFE0BC, crema #F0CB92
+
+<img src="/img/logo-principal.svg" alt="Nacatamales de Doña Antonia" width="320">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">

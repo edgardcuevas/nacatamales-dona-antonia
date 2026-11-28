@@ -29,9 +29,15 @@
 }
 
 .site-header__badge {
-  width: 40px;
+  /* El SVG del plato es cuadrado con bandas transparentes arriba y abajo
+     (el dibujo ocupa 900x520 de un viewBox de 900x900). `cover` recorta solo
+     esas bandas: hacen falta 129 unidades de margen y hay 190, asi que el
+     plato se ve entero a 56x32 sin deformarse. */
+  width: 56px;
   height: 40px;
   flex: none;
+  object-fit: cover;
+  display: block;
 }
 
 .site-header__name {

@@ -30,6 +30,7 @@ build/
 # Material de origen, no forma parte del sitio
 img/
 img-bugs/
+logo-dona-antonia/
 
 # Sistema y basura
 .DS_Store

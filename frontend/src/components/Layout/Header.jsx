@@ -34,7 +34,7 @@ export default function Header() {
     <nav className="site-header">
       <div className="site-header__bar">
         <NavLink to="/" className="site-header__brand" onClick={closeMenu}>
-          <Icon name="badge" className="site-header__badge" />
+          <img src="/logo.svg" alt="" className="site-header__badge" />
           <span className="site-header__name">
                        {brand.main}
             {brand.rest && <span>{brand.rest}</span>}

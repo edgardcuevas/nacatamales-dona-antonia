@@ -6,7 +6,7 @@
 > **Leyenda:** `[ ]` pendiente · `[x]` hecho · `[~]` bloqueado / no aplica
 >
 > **Línea base medida el 16/11/2026:** backend **908 tests / 0 fallos**
-> (`cd server && npm test`, 25,6 s) · frontend **229 tests / 31 archivos / 0 fallos**
+> (`cd server && npm test`, 25,6 s) · frontend **252 tests / 35 archivos / 0 fallos**
 > (`cd frontend && npm test`) · **22 migraciones** · Node **v24.21.0**
 > (`requestTimeout=300000`, `headersTimeout=60000`, `keepAliveTimeout=5000`).
 >
@@ -45,7 +45,7 @@
 | D | `og:image` relativa, sin robots/sitemap/canonical/JSON-LD | Confirmado | `frontend/index.html:29-48`; no había `public/robots.txt` ni `public/sitemap.xml`; `usePageTitle.js:6-13` solo cambiaba el título. **Etapa 2 ejecutada:** `vite.siteUrlPlugin.js` + `usePageMeta` + `StructuredData` |
 | E | Secretos y archivos de desarrollo | **Parcialmente incorrecto** | **Sí existe `.gitignore` raíz** (48 líneas) y ya cubre `.env`, `.env.*`, `verify-*.js/txt`, `client_secret_*.json`. `git log --all` nunca añadió un `.env`. **Etapa 1 ejecutada (16/11/2026):** `server/.gitignore` creado, `frontend/.env.example` creado, `docs/deploy-exclude.txt` escrito y tabla de rotación registrada |
 | F | Rate limiter en memoria | Confirmado | `rate-limit.middleware.js:3-6,21-27,119-137` |
-| G | Cambio de logo | Confirmado con corrección | `hero.png`, `icons.svg`, `react.svg`, `vite.svg` **sin referencias**; el logo visible es `symbol id="icon-badge"` + texto (`Header.jsx:36-42`) |
+| G | Cambio de logo | Confirmado con corrección | `hero.png`, `icons.svg`, `react.svg`, `vite.svg` **sin referencias**; el logo visible era `symbol id="icon-badge"` + texto (`Header.jsx:36-42`). **Etapa 3 ejecutada:** logo real en `public/logo.svg`, iconos y og-image regenerados; el hero conserva el símbolo abstracto (decisión del cliente) |
 | H | Despliegue en VPS | Confirmado | No existe ningún `*.service`, `ecosystem*`, `nginx*` ni `Dockerfile` |
 
 ### 1.2 NO VERIFICADO (y por qué)
@@ -128,6 +128,7 @@ build/
 # Material de origen, no forma parte del sitio (4,2 MB)
 img/
 img-bugs/
+logo-dona-antonia/
 
 # Sistema y basura
 .DS_Store
@@ -205,27 +206,42 @@ Si el fallback de la SPA devuelve `text/html` con 200, el sitemap no se generó.
 
 ---
 
-### Etapa 3 — Logo (hallazgo G) — depende del cliente
+### Etapa 3 — Logo (hallazgo G) — **ejecutada el 27/11/2026**
 
 | Archivo | Medida / formato | Uso real |
 |---|---|---|
-| `frontend/public/favicon.svg` | SVG 48×48 | `index.html:16` |
-| `frontend/public/apple-touch-icon.png` | 180×180 PNG | `index.html:17` y **fallback del icono de push** (`sw.js:37-38`) |
-| `frontend/public/icon-192.png` / `icon-512.png` | 192 y 512 PNG | `manifest.webmanifest:11-24` |
-| `frontend/public/og-image.png` | 1200×630 PNG | `index.html:44-47` y JSON-LD `image` |
-| `src/components/icons/Icons.jsx` → `symbol id="icon-badge"` | SVG inline 48×48 | `Header.jsx:37` (40 px, 48 px móvil) |
-| `index.html:13` + `manifest:9-10` | `theme-color #FFF4DC` | barra del navegador / instalación |
-| `src/utils/brand.js` | texto en 2 líneas | `Header.jsx:27` |
-| **Sin uso** | `src/assets/hero.png`, `public/icons.svg`, `src/assets/react.svg`, `vite.svg` | restos: borrar, no reemplazar |
+| `frontend/public/logo.svg` | SVG del plato (18,5 KB) | favicon (`index.html`) **y** marca del `Header.jsx` |
+| `frontend/public/favicon-32.png` | 32×32 PNG | `<link rel="icon" sizes="32x32">` (fallback rasterizado del cliente) |
+| `frontend/public/apple-touch-icon.png` | 180×180 PNG **sobre crema opaco** | `index.html` y **fallback del icono de push** (`sw.js:37-38`) |
+| `frontend/public/icon-192.png` / `icon-512.png` | 192 y 512 PNG transparentes | `manifest.webmanifest` |
+| `frontend/public/og-image.png` | 1200×630 PNG (197 KB) | `index.html` y JSON-LD `image` |
+| `Header.jsx` | `<img src="/logo.svg">` 56×40 (64×48 móvil) | sustituye al `symbol id="icon-badge"`, ya eliminado |
+| `index.html` + `manifest` | `theme-color #FFF4DC` | **sin cambios**: la paleta no se tocó |
+| `src/utils/brand.js` | texto en 2 líneas | **sin cambios**: el logo del header no lleva nombre |
 
-- [ ] Pedir al cliente: SVG horizontal + vertical + solo-símbolo; PNG 512/192 transparentes; 180×180 para iOS **con fondo crema opaco**; social 1200×630 (<600 KB, zona segura central); opcional monocromo.
-- [ ] Decidir si el logo incluye el nombre: si sí, **quitar el texto** del Header (si no, se duplica).
-- [ ] Reemplazar en orden: icon-badge → favicon/apple-touch → manifest + `sw.js` → og-image → `theme-color` (solo si cambia la paleta).
-- [ ] Versionar por **nombre de archivo** (`favicon.v2.svg`, `icon-192.v2.png`, `og-image.v2.png`), no por query: hay navegadores que ignoran `?v=` en favicon. Actualizar las 5 referencias.
-- [ ] Si cambia la paleta: los tokens están en `frontend/src/index.css` y `styles/base.css` y hay ratios de contraste en `docs/guia-de-marca.md:27-73`. Eso **no es un cambio de logo**: recalcular y presupuestar aparte. La crema `#FFF4DC` está declarada "no se modifica".
+- [x] Assets recibidos en `logo-dona-antonia/` (11 archivos): `logo-principal`, `logo-con-eslogan`, `emblema`, `icono` (SVG + PNG 2000 px), `icono-512.png`, `favicon-32.png` y `LEEME.txt` con la paleta y el uso de cada variante.
+- [x] **Decisión sobre el nombre**: en el header va el **plato** (`icono`), no el lockup con "Nacatamales". A 40-56 px el lockup completo es ilegible, y el plato no repite el texto que ya está al lado. El `emblema` (plato + cinta "De Doña Antonia") se usó en el icono de iOS, donde el nombre sí aporta.
+- [x] Reemplazado en orden: header → favicon (SVG + 32 px) → apple-touch (compuesto a 180 con fondo crema `#FFF4DC`) → manifest 192/512 → og-image (compuesto a 1200×630 sobre crema) → `theme-color` **sin tocar**.
+- [x] **Sin versionado por nombre de archivo** (desvío consciente del plan): el sitio nunca se ha publicado, así que no hay favicon ni og-image cacheados que invalidar. Versionar ahora solo añadiría ruido. Si el logo cambia **después** de publicar, ahí sí aplica `favicon.v2.svg` / `og-image.v2.png`.
+- [x] **Paleta intacta.** Los colores del logo (`#D3252B`, `#0F3D22`, `#BFE0BC`, `#F0CB92`) viven dentro de la imagen; no entran como tokens. Ojo: el rojo del logo es más brillante que `--color-rojo` (`#9E2B25`) y su verde es mucho más oscuro que `--color-verde` (`#3F5D45`). Recalcular tokens y contrastes sigue siendo una tarea aparte (`docs/guia-de-marca.md:27-73`).
+- [x] **Restos borrados**: `public/icons.svg`, `src/assets/hero.png`, `src/assets/react.svg`, `src/assets/vite.svg` y `public/favicon.svg`; `symbol id="icon-badge"` eliminado de `Icons.jsx`. La carpeta `src/assets/` quedó vacía y se borró.
+
+**Pendiente de decisión (no bloquea):** el hero de la portada sigue dibujando el símbolo abstracto viejo (`<Icon name="tamal" />` dentro de `hero__plate`). Con el logo real al lado, ese círculo abstracto se lee como una marca distinta. Es una decisión de dirección de arte del cliente: sustituirlo por el plato del logo, por una foto, o dejarlo. **No se tocó.**
 
 **Terminado cuando:** 0 referencias huérfanas, manifest válido en DevTools, push con icono correcto, header sin nombre duplicado.
-**Tests:** opcional `manifest-icons.test.js` que verifique que cada `icons[].src` existe en `public/`.
+**Tests:** `frontend/manifest-icons.test.js` (5 casos): cada `icons[].src` del manifest existe en `public/`; cada archivo local de `index.html` existe; el fallback de push de `sw.js` existe; los PNG miden 32/180/192/512/1200×630; `Header.jsx` usa `/logo.svg`.
+
+**Verificación ejecutada**
+
+```text
+npm test     -> 252 tests / 35 archivos / 0 fallos (247 previos + 5 nuevos)
+npm run lint -> los mismos 10 errores preexistentes, 0 nuevos
+npm run build -> dist/ incluye logo.svg, favicon-32.png, apple-touch-icon.png,
+                 icon-192.png, icon-512.png y og-image.png (197 KB < 600 KB)
+Chrome headless sobre `npm run preview`:
+  escritorio 1280x760 -> header con el plato a 56x40 y el nombre al lado
+  móvil (iframe 390)  -> header completo con hamburguesa; scrollWidth 375 = clientWidth 375
+```
 
 ---
 
