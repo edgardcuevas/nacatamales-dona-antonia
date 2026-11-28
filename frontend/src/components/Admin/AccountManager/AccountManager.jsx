@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, authApi } from '../../../api/client'
 import { useAuth } from '../../../context/useAuth'
 import { checkPassword, isStrongPassword } from '../../../utils/password'
+import PasswordField from '../PasswordField/PasswordField'
 import './AccountManager.css'
 
 export default function AccountManager() {
@@ -95,28 +96,22 @@ export default function AccountManager() {
         Cuenta: <strong>{user.email}</strong>
       </p>
 
-      <label className="admin-field">
-        <span>Contraseña actual</span>
-        <input
-          type="password"
-          value={currentPassword}
-          onChange={(event) => setCurrentPassword(event.target.value)}
-          autoComplete="current-password"
-          required
-        />
-      </label>
+      <PasswordField
+        label="Contraseña actual"
+        value={currentPassword}
+        onChange={(event) => setCurrentPassword(event.target.value)}
+        autoComplete="current-password"
+        required
+      />
 
-      <label className="admin-field">
-        <span>Contraseña nueva</span>
-        <input
-          type="password"
-          value={newPassword}
-          onChange={(event) => setNewPassword(event.target.value)}
-          autoComplete="new-password"
-          aria-describedby="account-password-rules"
-          required
-        />
-      </label>
+      <PasswordField
+        label="Contraseña nueva"
+        value={newPassword}
+        onChange={(event) => setNewPassword(event.target.value)}
+        autoComplete="new-password"
+        describedBy="account-password-rules"
+        required
+      />
 
       <ul id="account-password-rules" className="account-manager__rules">
         {rules.map((rule) => (
@@ -130,16 +125,13 @@ export default function AccountManager() {
         ))}
       </ul>
 
-      <label className="admin-field">
-        <span>Repite la contraseña nueva</span>
-        <input
-          type="password"
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          autoComplete="new-password"
-          required
-        />
-      </label>
+      <PasswordField
+        label="Repite la contraseña nueva"
+        value={confirmPassword}
+        onChange={(event) => setConfirmPassword(event.target.value)}
+        autoComplete="new-password"
+        required
+      />
 
       <div role="alert">{errorMessage && <p className="admin-error">{errorMessage}</p>}</div>
 

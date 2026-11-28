@@ -106,7 +106,7 @@ export default function AnnouncementManager() {
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [notifyingId, setNotifyingId] = useState(null)
-  const image = useStagedImage()
+  const image = useStagedImage('announcements')
   // disabled={...} depende de un re-render: dos clics en el mismo tick
   // se cuelan. Un envío de push es demasiado caro para perderlo así.
   const notifyInFlightRef = useRef(null)

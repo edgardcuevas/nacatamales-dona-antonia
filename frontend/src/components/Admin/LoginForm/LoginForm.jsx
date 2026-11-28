@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useAuth } from '../../../context/useAuth'
+import PasswordField from '../PasswordField/PasswordField'
 import './LoginForm.css'
 
 export default function LoginForm() {
@@ -48,16 +49,14 @@ export default function LoginForm() {
           />
         </label>
 
-        <label className="admin-login__field">
-          <span>Contraseña</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            autoComplete="current-password"
-            required
-          />
-        </label>
+        <PasswordField
+          label="Contraseña"
+          className="admin-login__field"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password"
+          required
+        />
 
         {sessionExpired && !errorMessage && (
           <p className="admin-login__error" role="alert">Tu sesión expiró. Inicia sesión de nuevo.</p>

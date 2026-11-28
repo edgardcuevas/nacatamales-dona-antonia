@@ -402,6 +402,26 @@ test("media upload auth uses a short-lived provider signature and controlled fol
   );
 });
 
+test("media upload auth accepts the gallery target used by the panel library", async () => {
+  mock.method(
+    imagekitAdapter,
+    "getAuthenticationParameters",
+    async (token, expire) => ({
+      token,
+      expire,
+      signature: "test-signature",
+    })
+  );
+
+  const result = await mediaService.createUploadAuth({
+    target: "gallery",
+  });
+
+  // La galería del panel sube a su propia carpeta para no mezclarse con
+  // las fotos de "Día a día".
+  assert.equal(result.folder, "test-folder/gallery");
+});
+
 test("media upload auth rejects targets outside the approved map", async () => {
   await assert.rejects(
     mediaService.createUploadAuth({ target: "other" }),

@@ -20,11 +20,14 @@ function Probe() {
 
 beforeEach(() => {
   window.localStorage.clear()
+  // Las pruebas que no dicen otra cosa navegan en una página pública.
+  window.history.replaceState({}, '', '/')
 })
 
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()
+  window.history.replaceState({}, '', '/')
 })
 
 describe('AuthProvider', () => {
@@ -80,5 +83,39 @@ describe('AuthProvider', () => {
 
     await waitFor(() => expect(screen.getByText('fuera')).toBeTruthy())
     expect(window.localStorage.getItem('nacatamales:admin-session')).toBe('1')
+  })
+
+  // Un teléfono recrea la pestaña al volver del selector de archivos: el
+  // access token en memoria se perdió y la cookie httpOnly es la única
+  // prueba de sesión que queda. Sin preguntar por ella, el recargo
+  // expulsaba al usuario en mitad de la subida.
+  it('recupera la sesión en /administracion aunque falte la marca local', async () => {
+    window.history.replaceState({}, '', '/administracion')
+    refresh.mockResolvedValue({ id: 1, email: 'dueno@example.com' })
+
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    )
+
+    expect(screen.getByText('cargando')).toBeTruthy()
+    await waitFor(() => expect(screen.getByText('dentro')).toBeTruthy())
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
+  // La excepción del panel no debe convertirse en un refresh en cada visita
+  // anónima: /auth/refresh está limitado a 30 por 5 minutos por IP.
+  it('en una página pública sin marca no pregunta aunque el servidor tenga cookie', () => {
+    window.history.replaceState({}, '', '/menu')
+
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>
+    )
+
+    expect(screen.getByText('fuera')).toBeTruthy()
+    expect(refresh).not.toHaveBeenCalled()
   })
 })

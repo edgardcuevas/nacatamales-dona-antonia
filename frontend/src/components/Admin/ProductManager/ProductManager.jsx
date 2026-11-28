@@ -35,7 +35,7 @@ export default function ProductManager() {
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
   const [filterCategoryId, setFilterCategoryId] = useState('')
-  const image = useStagedImage()
+  const image = useStagedImage('products')
 
   function fetchProducts() {
     const query = filterCategoryId ? `&categoryId=${filterCategoryId}` : ''

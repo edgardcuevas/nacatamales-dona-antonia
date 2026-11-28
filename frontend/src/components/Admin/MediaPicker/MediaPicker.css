@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  position: relative;
 }
 
 .media-picker__row {
@@ -60,9 +61,11 @@
   padding: 10px 16px;
   border-radius: 999px;
   border: 1px solid var(--color-verde);
+  background: transparent;
   color: var(--color-verde);
   font-size: var(--fs-sm);
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -71,9 +74,36 @@
   background: rgba(46, 125, 50, 0.08);
 }
 
+.media-picker__upload:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* Oculto visualmente, no con display:none: el input debe seguir siendo
+   activable por .click() en navegadores móviles. */
+.media-picker__file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .media-picker__hint {
   font-size: var(--fs-xs);
   color: var(--color-tinta-4);
+}
+
+/* La foto volvió sola desde el borrador: conviene que se note, porque el
+   usuario cree que la perdió al recargarse la página. */
+.media-picker__hint--restored {
+  color: var(--color-verde);
+  font-weight: 600;
 }
 
 .media-picker__gallery {

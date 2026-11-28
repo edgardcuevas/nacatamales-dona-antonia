@@ -16,7 +16,7 @@ Dead ends: root `README.md` is empty, `frontend/README.md` is the untouched Vite
 # server (always cd server first)
 npm run dev      # nodemon --env-file=.env src/server.js, port 3000
 npm start        # node --env-file-if-exists=.env src/server.js
-npm test         # node --test "tests/**/*.test.js" -> 820 tests, no MySQL needed
+npm test         # node --test "tests/**/*.test.js" -> 909 tests, no MySQL needed
 node --test tests/unit/auth.me.test.js          # single file
 node --test --test-name-pattern="stale" tests/unit/auth.me.test.js
 node --env-file=.env node_modules/knex/bin/cli.js migrate:latest   # knex CLI (see env note)
@@ -26,8 +26,9 @@ node --env-file=.env src/database/test-connection.js
 # frontend (always cd frontend first)
 npm run dev      # proxies /api -> http://localhost:3000 (vite.config.js)
 npm run build    # minifies CSS with lightningcss; see the CSS comment gotcha
+npm run preview  # sirve dist/ con el mismo proxy: sin HMR, para demostrar por túnel
 npm run lint
-npm test         # vitest run -> 34 tests in 3 files, no browser needed
+npm test         # vitest run -> 264 tests in 36 files, no browser needed
 ```
 
 - `start` uses `--env-file-if-exists` (Node ≥24) so it boots **both** with a `.env` file and with variables injected by systemd/Docker/PM2. `dev` and `test` are unchanged and still hard-require `.env`.
@@ -72,7 +73,8 @@ x.routes.js (public)  +  x.admin.routes.js  ->  x.controller.js  ->  x.service.j
 ## Frontend architecture and conventions
 
 - `src/api/client.js` is the only place that calls `fetch`. Use `api.get/post/patch/delete/upload/putBinary` with paths **without** the `/api` prefix (it is prepended). It holds the access token in memory, sends `credentials: 'include'`, and does single-flight auto-refresh-and-retry once on 401. `authApi` bypasses retry for login/refresh/logout. Do not add another fetch call site.
-- Image uploads are **direct to ImageKit**, three steps: `POST /admin/media/upload-auth` -> browser `POST` to `upload.uploadUrl` -> `POST /admin/media/confirm` with the `fileId`. See `src/utils/mediaUpload.js`. The file never goes through the API. `MEDIA_UPLOAD_TARGETS` on the server is `categories | products | announcements | photos` — there is no `videos` target, so video thumbnails are *not* ImageKit-backed.
+- Image uploads are **direct to ImageKit**, three steps: `POST /admin/media/upload-auth` -> browser `POST` to `upload.uploadUrl` -> `POST /admin/media/confirm` with the `fileId`. See `src/utils/mediaUpload.js`. The file never goes through the API. `MEDIA_UPLOAD_TARGETS` on the server is `categories | products | announcements | photos | gallery` - there is no `videos` target, so video thumbnails are *not* ImageKit-backed. `gallery` es la subida directa desde la biblioteca del panel: cada destino es solo una carpeta de ImageKit (`{folder}/{target}`), el destino no se guarda en `media`, así que agregar uno nuevo no requiere migración.
+- **La galería sube de a varias fotos; los demás formularios, de a una.** `MediaLibrary` mantiene una cola local (`pendingImages`) con vista previa y texto alternativo por archivo, y sube en serie con `uploadImage('gallery', ...)`: el rate limiter de `upload-auth` y la cuota son por IP, y paralelizar no gana nada. Un archivo que falla no aborta el lote (queda en la cola con su error y el resto sigue). `MediaPicker` sigue con `image.select(file)` de un solo archivo a propósito.
 - Video uploads POST the raw `File` to `/admin/videos/upload` with `X-Video-Title` / `X-Video-Description` headers, not FormData. Thumbnails go to `PUT /admin/videos/:id/thumbnail` as a raw `image/jpeg` body (not FormData either), and only once `uploadStatus === 'READY'`.
 - Nothing in the frontend resizes **ImageKit** images; only video thumbnails are downscaled (see `imageResize.js` below).
 - `api.upload` is POST-only. `PUT` of a raw binary body (the YouTube thumbnail route) goes through `api.putBinary`. Both send `Content-Type: file.type` and the browser sets `Content-Length`, so never set it by hand.
@@ -81,9 +83,11 @@ x.routes.js (public)  +  x.admin.routes.js  ->  x.controller.js  ->  x.service.j
 - `VideoThumbnailField` owns the resize + preview and takes a ready `File`; `VideoManager` owns the request. A custom thumbnail can only be applied once `uploadStatus === 'READY'`, so on a fresh upload it is sent after `waitUntilReady()` resolves and a failure there must not block publishing the video.
 - `src/utils/cacheBuster.js` appends a version query to provider image URLs. A custom YouTube thumbnail replaces the bytes behind the *same* `i.ytimg.com` URL, so without it visitors keep seeing the previous frame from cache. `mergeFeed` passes `updatedAt` as the version signal — `createdAt` never moves once the row exists, so it could not invalidate anything. **The parameter name is part of the contract with the provider, not a detail:** `i.ytimg.com` reserves `v` and answers **404** when its value is a large number, which is exactly what an epoch in milliseconds is. That silently broke every public thumbnail while the admin panel kept working, because `VideoManager` renders the stored URL verbatim and never goes through the buster. Never rename `cb` back to `v`; `frontend/src/utils/cacheBuster.test.js` guards it.
 - `MediaPicker` (in `components/Admin/MediaPicker/`) is the single image field for categories, products, announcements and day-to-day photos. It takes the `useStagedImage()` object as a prop (`image={image} isBusy={...}`) and offers three sources: none, an existing file from `/admin/media`, or a new local upload. It loads the gallery from its toggle click handler, not an effect, and caches the result — don't "fix" that into a `useEffect`, it reintroduces the `react-hooks/set-state-in-effect` error.
+- **The file dialog is opened by a `<button type="button">` + ref, never by a `<label>` wrapping a `hidden` input.** `MediaPicker` lives inside the managers' `<form>`, and on some mobile browsers that combination turns a tap on the trigger into a form submit: the page navigates, the staged photo and the form die. The input stays in the DOM, visually hidden with a CSS clip (`.media-picker__file-input`), because a `display:none` file input does not open the picker on every browser. `MediaPicker.test.jsx` fails if the trigger is a submit control or the input goes back to `hidden`.
+- **La foto elegida se guarda como borrador en IndexedDB** (`utils/stagedImageStore.js`, clave por formulario: `useStagedImage('products')`). Hasta que se pulsa *Guardar* el archivo vive solo en memoria y un teléfono recrea la pestaña justo al volver del selector de archivos; sin borrador el usuario tiene que buscar la foto otra vez. Ventana de 6 h, y se borra al guardar, al cancelar, al elegir de la galería y al empezar a editar otro registro. Todo falla en silencio (modo privado, IndexedDB bloqueado) y, si el usuario elige una foto antes de que termine la lectura del borrador, gana su foto (guarda de revisión en `useStagedImage`).
 - Reuse relies on `imageMediaId` being a foreign key, not a copy: the same ImageKit file can back many rows at zero extra storage. `useStagedImage().pickExisting(media)` handles that path; `select(file)` handles new uploads and `image.file` vs `image.existingId` in the manager's `handleSubmit` decides which one gets uploaded.
 - `withSettingsFallback()` in `api/client.js` overlays `/settings` onto hardcoded Spanish defaults; extend that object when adding a settings field.
-- Auth lives in `src/context/AuthContext.jsx` (+ `SettingsContext.jsx`) consumed in `src/App.jsx`; routes are `/`, `/menu`, `/dia-a-dia`, `/nosotros`, `/contacto`, `/administracion`. The refresh token is HttpOnly — never move it to JS state.
+- Auth lives in `src/context/AuthContext.jsx` (+ `SettingsContext.jsx`) consumed in `src/App.jsx`; routes are `/`, `/menu`, `/dia-a-dia`, `/nosotros`, `/contacto`, `/administracion`. The refresh token is HttpOnly — never move it to JS state. The access token lives in memory only, so **a page reload depends on `/auth/refresh` succeeding**: `AuthProvider` asks the server when `hasSessionHint()` is set *or* the path is `/administracion`, so a recreated tab (a phone returning from the file picker) is not thrown back to the login form just because `localStorage` is gone. Don't remove that second condition; `AuthContext.test.jsx` covers it.
 - Styling is hand-written CSS colocated next to the component (`Component.jsx` + `Component.css`); no Tailwind, CSS modules, or Prettier. Frontend uses no semicolons and single quotes; the server uses double quotes and semicolons. Match the file you're editing.
 
 ## Testing
@@ -91,8 +95,8 @@ x.routes.js (public)  +  x.admin.routes.js  ->  x.controller.js  ->  x.service.j
 - `server/tests/unit/*.test.js` uses `node:test` + `node:assert/strict` only (no dev test framework). It runs without MySQL because every file declares its own `TEST_ENVIRONMENT` object, assigns it into `process.env` **before** requiring `src/app`, and mocks `src/database/pool`.
 - Naming: `*-public.test.js`, `*-admin-core.test.js` (service-level), `*-admin-routes.test.js` (HTTP-level), plus one file per middleware.
 - Route tests `app.listen(0)` and hit the real app over `fetch`.
-- New endpoints ship with a matching public/admin test; new error codes get a test. Full suite is ~10s (546 tests), so run it before claiming done.
-- `frontend` tests are vitest colocated next to the component (`VideoManager.test.jsx`, `VideoThumbnailField.test.jsx`, `ThumbnailImage.test.jsx`). They `vi.mock('../../../api/client')` wholesale, so any new `api.*` call a component makes must be added to the mock or the test sees `undefined`. Fake timers drive the polling loops: assert on *which paths were requested*, counting `/admin/videos/:id/status` separately from the `PATCH` of the same name, or a duplicated poll can pass unnoticed.
+- New endpoints ship with a matching public/admin test; new error codes get a test. Full suite is ~13s (909 tests), so run it before claiming done.
+- `frontend` tests are vitest colocated next to the component (`VideoManager.test.jsx`, `VideoThumbnailField.test.jsx`, `ThumbnailImage.test.jsx`, `MediaPicker.test.jsx`, `AuthContext.test.jsx`). They `vi.mock('../../../api/client')` wholesale, so any new `api.*` call a component makes must be added to the mock or the test sees `undefined`. Fake timers drive the polling loops: assert on *which paths were requested*, counting `/admin/videos/:id/status` separately from the `PATCH` of the same name, or a duplicated poll can pass unnoticed.
 
 ## Docs
 

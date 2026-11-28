@@ -3,15 +3,32 @@ import { authApi, setAccessToken, setSessionExpiredHandler } from '../api/client
 import { clearSessionHint, hasSessionHint, setSessionHint } from '../utils/sessionHint'
 import { AuthContext } from './auth-context'
 
+// El panel de administración se consulta siempre al servidor, aunque no
+// exista la marca local. Dos motivos: es la página donde alguien espera
+// estar logueado, y en un teléfono la pestaña se recrea al volver del
+// selector de archivos. Ahí el access token (que vive en memoria) se
+// perdió y la cookie httpOnly es la única prueba de sesión que queda; si
+// no se pregunta por ella, un recargo cualquiera expulsa al usuario.
+const ADMIN_PANEL_PATH = '/administracion'
+
+function isAdminPanelPath() {
+  return window.location.pathname.startsWith(ADMIN_PANEL_PATH)
+}
+
+function shouldRestoreSession() {
+  return hasSessionHint() || isAdminPanelPath()
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  // Solo se espera al servidor si este navegador tuvo una sesión. Un
-  // visitante anónimo no consulta nada y la pantalla de login es inmediata.
-  const [isLoading, setIsLoading] = useState(() => hasSessionHint())
+  // Solo se espera al servidor si hay algo que recuperar. Un visitante
+  // anónimo de las páginas públicas no consulta nada y la pantalla de
+  // login es inmediata.
+  const [isLoading, setIsLoading] = useState(() => shouldRestoreSession())
   const [sessionExpired, setSessionExpired] = useState(false)
 
   useEffect(() => {
-    if (!hasSessionHint()) {
+    if (!shouldRestoreSession()) {
       return undefined
     }
 

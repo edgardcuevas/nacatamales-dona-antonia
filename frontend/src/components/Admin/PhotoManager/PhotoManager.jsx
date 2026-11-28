@@ -20,7 +20,7 @@ export default function PhotoManager() {
   const [editingId, setEditingId] = useState(null)
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
-  const image = useStagedImage()
+  const image = useStagedImage('photos')
 
     function fetchPhotos() {
     return api

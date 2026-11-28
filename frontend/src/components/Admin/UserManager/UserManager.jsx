@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, authApi } from '../../../api/client'
 import { useAuth } from '../../../context/useAuth'
 import { checkPassword, isStrongPassword } from '../../../utils/password'
+import PasswordField from '../PasswordField/PasswordField'
 import './UserManager.css'
 
 const EMPTY_FORM = {
@@ -131,18 +132,15 @@ export default function UserManager() {
           />
         </label>
 
-        <label className="admin-field">
-          <span>Contraseña del nuevo usuario</span>
-          <input
-            type="password"
-            value={form.password}
-            onChange={(event) =>
-              setForm((prev) => ({ ...prev, password: event.target.value }))
-            }
-            autoComplete="new-password"
-            required
-          />
-        </label>
+        <PasswordField
+          label="Contraseña del nuevo usuario"
+          value={form.password}
+          onChange={(event) =>
+            setForm((prev) => ({ ...prev, password: event.target.value }))
+          }
+          autoComplete="new-password"
+          required
+        />
 
         <ul className="user-manager__rules">
           {passwordRules.map((rule) => (
@@ -171,19 +169,16 @@ export default function UserManager() {
 
         <div className="user-manager__divider" />
 
-        <label className="admin-field">
-          <span>Tu contraseña actual (validación)</span>
-          <input
-            type="password"
-            value={form.currentPassword}
-            onChange={(event) =>
-              setForm((prev) => ({ ...prev, currentPassword: event.target.value }))
-            }
-            autoComplete="current-password"
-            required
-            placeholder="Requerida para crear o editar usuarios"
-          />
-        </label>
+        <PasswordField
+          label="Tu contraseña actual (validación)"
+          value={form.currentPassword}
+          onChange={(event) =>
+            setForm((prev) => ({ ...prev, currentPassword: event.target.value }))
+          }
+          autoComplete="current-password"
+          required
+          placeholder="Requerida para crear o editar usuarios"
+        />
 
         {errorMessage && <p className="admin-error" role="alert">{errorMessage}</p>}
 

@@ -19,6 +19,9 @@ const MEDIA_UPLOAD_TARGETS = Object.freeze([
   "products",
   "announcements",
   "photos",
+  // Subida directa desde la galería del panel. Mantiene su propia carpeta
+  // en ImageKit para no mezclarse con las fotos de "Día a día".
+  "gallery",
 ]);
 
 const ALLOWED_IMAGE_MIME_TYPES = Object.freeze([

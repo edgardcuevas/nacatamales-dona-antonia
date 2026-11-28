@@ -9,15 +9,20 @@ import { siteUrlPlugin } from './vite.siteUrlPlugin.js'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
 
+  // El mismo proxy para dev y para preview. `preview` sirve el build real
+  // y NO monta HMR: es la forma de enseñar el panel por un túnel sin que
+  // la página se recargue sola cada vez que el WebSocket de Vite se cae
+  // al cambiar de aplicación en el teléfono.
+  const proxy = {
+    '/api': {
+      target: 'http://localhost:3000',
+      changeOrigin: true,
+    },
+  }
+
   return {
     plugins: [react(), siteUrlPlugin(env.VITE_SITE_URL, { requireSiteUrl: process.env.REQUIRE_SITE_URL === '1' })],
-    server: {
-      proxy: {
-        '/api': {
-          target: 'http://localhost:3000',
-          changeOrigin: true,
-        },
-      },
-    },
+    server: { proxy },
+    preview: { proxy },
   }
 })

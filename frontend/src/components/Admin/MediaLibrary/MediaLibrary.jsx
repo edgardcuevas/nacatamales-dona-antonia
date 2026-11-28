@@ -1,8 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../../api/client'
+import { uploadImage } from '../../../utils/mediaUpload'
 import './MediaLibrary.css'
 
 const PAGE_SIZE = 100
+
+// Espejo de los límites del servidor (media.constants.js). Validar acá es
+// solo para avisar antes de gastar una petición: el servidor vuelve a
+// validar el archivo confirmado.
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+const ACCEPTED_UPLOAD_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 // Tope de seguridad para las listas de uso. Si alguna crece demasiado,
 // se deja de paginar y el uso se marca como "no verificado" en vez de
@@ -69,6 +76,28 @@ function buildUsage(mediaItems, usageLists) {
   }
 
   return usage
+}
+
+function describeUploadError(error) {
+  if (error?.retryAfter) {
+    return `Demasiadas subidas seguidas. Probá en ${error.retryAfter} s.`
+  }
+
+  switch (error?.code) {
+    case 'IMAGE_UPLOAD_FAILED':
+      return 'La imagen no llegó al proveedor. Reintentá.'
+    case 'MEDIA_ALREADY_EXISTS':
+      return 'Esa imagen ya está en la galería.'
+    case 'MEDIA_TOO_LARGE':
+      return 'Supera los 5 MB.'
+    case 'MEDIA_INVALID_TYPE':
+    case 'MEDIA_INVALID_FORMAT':
+      return 'Formato no admitido: usá JPG, PNG o WebP.'
+    case 'MEDIA_DIMENSIONS_EXCEEDED':
+      return 'Supera los 6000×6000 píxeles.'
+    default:
+      return 'No se pudo subir. Reintentá.'
+  }
 }
 
 async function fetchMediaPage(page) {
@@ -144,7 +173,16 @@ export default function MediaLibrary() {
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [errorMessage, setErrorMessage] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
+  const [pendingImages, setPendingImages] = useState([])
+  const [isUploading, setIsUploading] = useState(false)
+  const [uploadSummary, setUploadSummary] = useState(null)
   const usageListsRef = useRef({})
+  const fileInputRef = useRef(null)
+  // Un submit disparado en el mismo tick no ve el re-render de isUploading:
+  // el ref es lo único que impide subir el mismo lote dos veces.
+  const uploadInFlightRef = useRef(false)
+  const nextPendingIdRef = useRef(1)
+  const previewUrlsRef = useRef(new Set())
 
   async function fetchGallery(pageCount = 1) {
     const mediaPages = []
@@ -193,6 +231,16 @@ export default function MediaLibrary() {
       .finally(() => setIsLoading(false))
   }, [])
 
+  // Las vistas previas son object URLs: si el panel se cierra sin subirlas,
+  // hay que liberarlas o el archivo queda retenido hasta recargar la página.
+  useEffect(() => {
+    const urls = previewUrlsRef.current
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url))
+      urls.clear()
+    }
+  }, [])
+
   async function handleLoadMore() {
     const nextPage = page + 1
     setIsLoadingMore(true)
@@ -239,9 +287,252 @@ export default function MediaLibrary() {
     }
   }
 
+  // El botón dispara el input por ref en vez de envolverlo en un <label>:
+  // es el mismo patrón de MediaPicker y evita activaciones implícitas en
+  // navegadores móviles.
+  function openFileDialog() {
+    fileInputRef.current?.click()
+  }
+
+  function discardPreview(url) {
+    if (url) {
+      previewUrlsRef.current.delete(url)
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  function handleFilesSelected(event) {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+
+    if (files.length === 0) {
+      return
+    }
+
+    const accepted = []
+    const rejected = []
+
+    for (const file of files) {
+      if (!ACCEPTED_UPLOAD_TYPES.includes(file.type)) {
+        rejected.push(`${file.name}: formato no admitido (JPG, PNG o WebP).`)
+        continue
+      }
+
+      if (file.size > MAX_UPLOAD_BYTES) {
+        rejected.push(`${file.name}: supera los 5 MB.`)
+        continue
+      }
+
+      const previewUrl = URL.createObjectURL(file)
+      previewUrlsRef.current.add(previewUrl)
+      accepted.push({
+        id: nextPendingIdRef.current,
+        file,
+        previewUrl,
+        altText: '',
+        status: 'pending',
+        errorMessage: null,
+      })
+      nextPendingIdRef.current += 1
+    }
+
+    if (rejected.length > 0) {
+      setErrorMessage(rejected.join(' '))
+    } else {
+      setErrorMessage(null)
+      setUploadSummary(null)
+    }
+
+    if (accepted.length > 0) {
+      setPendingImages((current) => [...current, ...accepted])
+    }
+  }
+
+  function updatePendingAltText(pendingId, value) {
+    setPendingImages((current) =>
+      current.map((item) =>
+        item.id === pendingId ? { ...item, altText: value } : item,
+      ),
+    )
+  }
+
+  function removePending(pendingId) {
+    const target = pendingImages.find((item) => item.id === pendingId)
+    if (target) {
+      discardPreview(target.previewUrl)
+    }
+    setPendingImages((current) =>
+      current.filter((item) => item.id !== pendingId),
+    )
+  }
+
+  function updatePending(pendingId, changes) {
+    setPendingImages((current) =>
+      current.map((item) =>
+        item.id === pendingId ? { ...item, ...changes } : item,
+      ),
+    )
+  }
+
+  // Sube de a una: el lote es del administrador, pero el rate limiter de
+  // upload-auth y la cuota de ImageKit son por IP y no ganamos nada
+  // paralelizando. Un archivo que falla no aborta el resto.
+  async function handleUpload() {
+    if (uploadInFlightRef.current) {
+      return
+    }
+
+    const queue = pendingImages.slice()
+    if (queue.length === 0) {
+      return
+    }
+
+    uploadInFlightRef.current = true
+    setIsUploading(true)
+    setErrorMessage(null)
+    setUploadSummary(null)
+
+    let uploadedCount = 0
+
+    for (const item of queue) {
+      updatePending(item.id, { status: 'uploading', errorMessage: null })
+
+      try {
+        await uploadImage(
+          'gallery',
+          item.file,
+          item.altText.trim() === '' ? null : item.altText.trim(),
+        )
+        uploadedCount += 1
+        discardPreview(item.previewUrl)
+        setPendingImages((current) =>
+          current.filter((entry) => entry.id !== item.id),
+        )
+      } catch (error) {
+        updatePending(item.id, {
+          status: 'error',
+          errorMessage: describeUploadError(error),
+        })
+      }
+    }
+
+    uploadInFlightRef.current = false
+    setIsUploading(false)
+
+    // Las imágenes nuevas se ordenan por fecha (createdAt desc), así que
+    // aparecen en la primera página.
+    if (uploadedCount > 0) {
+      load(1)
+    }
+
+    if (uploadedCount === queue.length) {
+      setUploadSummary(
+        uploadedCount === 1
+          ? 'Imagen subida a la galería.'
+          : `${uploadedCount} imágenes subidas a la galería.`,
+      )
+    } else {
+      setUploadSummary(
+        `${uploadedCount} de ${queue.length} se subieron. Revisá las que fallaron y volvé a intentar.`,
+      )
+    }
+  }
+
   return (
     <div className="media-library">
       {errorMessage && <p className="admin-error">{errorMessage}</p>}
+
+      <div className="media-library__uploader">
+        <button
+          type="button"
+          className="btn btn--outline"
+          onClick={openFileDialog}
+          disabled={isUploading}
+        >
+          Subir imágenes
+        </button>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="media-library__file-input"
+          accept="image/png,image/jpeg,image/webp"
+          multiple
+          onChange={handleFilesSelected}
+          disabled={isUploading}
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+
+        <span className="media-library__upload-hint">
+          Podés elegir varias. JPG, PNG o WebP, hasta 5 MB cada una.
+        </span>
+      </div>
+
+      {pendingImages.length > 0 && (
+        <section className="media-library__pending" aria-label="Imágenes por subir">
+          <div className="media-library__pending-header">
+            <strong>
+              {pendingImages.length === 1
+                ? '1 imagen por subir'
+                : `${pendingImages.length} imágenes por subir`}
+            </strong>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={handleUpload}
+              disabled={isUploading}
+            >
+              {isUploading ? 'Subiendo…' : 'Subir a la galería'}
+            </button>
+          </div>
+
+          <div className="media-library__pending-grid">
+            {pendingImages.map((item) => (
+              <div
+                key={item.id}
+                className={`pending-card ${item.status === 'error' ? 'pending-card--error' : ''}`}
+              >
+                <div className="pending-card__thumb">
+                  <img src={item.previewUrl} alt="" />
+                </div>
+
+                <label className="pending-card__alt">
+                  <span>Texto alternativo (opcional)</span>
+                  <input
+                    type="text"
+                    value={item.altText}
+                    maxLength={255}
+                    onChange={(event) =>
+                      updatePendingAltText(item.id, event.target.value)
+                    }
+                    disabled={isUploading}
+                  />
+                </label>
+
+                {item.status === 'uploading' && (
+                  <span className="pending-card__status">Subiendo…</span>
+                )}
+
+                {item.errorMessage && (
+                  <span className="admin-error">{item.errorMessage}</span>
+                )}
+
+                <button
+                  type="button"
+                  className="btn-link"
+                  onClick={() => removePending(item.id)}
+                  disabled={isUploading}
+                >
+                  Quitar
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {uploadSummary && <p className="media-library__summary">{uploadSummary}</p>}
 
       {isLoading && <p className="admin-loading-inline">Cargando galería…</p>}
 
@@ -278,7 +569,7 @@ export default function MediaLibrary() {
                   type="button"
                   className="btn-link media-card__delete"
                   onClick={() => handleDelete(item.id)}
-                  disabled={deletingId === item.id}
+                  disabled={deletingId === item.id || isUploading}
                 >
                   {deletingId === item.id ? 'Borrando…' : 'Borrar'}
                 </button>
@@ -293,7 +584,7 @@ export default function MediaLibrary() {
           type="button"
           className="media-library__more"
           onClick={handleLoadMore}
-          disabled={isLoadingMore}
+          disabled={isLoadingMore || isUploading}
         >
           {isLoadingMore ? 'Cargando…' : `Ver más imágenes (${totalPages - page} páginas más)`}
         </button>

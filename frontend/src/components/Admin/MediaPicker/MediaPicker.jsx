@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { api } from '../../../api/client'
 import { Icon } from '../../icons/Icons'
 import './MediaPicker.css'
@@ -14,6 +14,7 @@ export default function MediaPicker({ image, isBusy }) {
     errorMessage: null,
   })
   const [search, setSearch] = useState('')
+  const fileInputRef = useRef(null)
 
     // Loaded from click handlers instead of an effect: the gallery is
   // only fetched when the editor actually opens it. It is refreshed on
@@ -62,6 +63,16 @@ export default function MediaPicker({ image, isBusy }) {
     event.target.value = ''
   }
 
+  // El disparador es un <button type="button"> y no un <label> que envuelve
+  // al input: el panel vive dentro de un <form> y un botón sin type —o una
+  // activación implícita del label— puede terminar en un submit, que en un
+  // teléfono se ve como "la página se reinició". El input sigue en el DOM,
+  // oculto visualmente y no con el atributo hidden: algunos navegadores
+  // móviles no abren el selector de un input con display:none.
+  function openFileDialog() {
+    fileInputRef.current?.click()
+  }
+
   function chooseFromGallery(media) {
     image.pickExisting(media)
     setGallery((current) => ({ ...current, isOpen: false }))
@@ -94,16 +105,25 @@ export default function MediaPicker({ image, isBusy }) {
               {gallery.isOpen ? 'Cerrar galería' : 'Elegir de la galería'}
             </button>
 
-            <label className="media-picker__upload">
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={handleFileChange}
-                disabled={isBusy}
-                hidden
-              />
+            <button
+              type="button"
+              className="media-picker__upload"
+              onClick={openFileDialog}
+              disabled={isBusy}
+            >
               {image.previewUrl ? 'Subir otra imagen' : 'Subir desde el dispositivo'}
-            </label>
+            </button>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="media-picker__file-input"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleFileChange}
+              disabled={isBusy}
+              tabIndex={-1}
+              aria-hidden="true"
+            />
           </div>
 
           {image.previewUrl && (
@@ -119,6 +139,12 @@ export default function MediaPicker({ image, isBusy }) {
                 ? 'Ya está en la galería: no se vuelve a subir.'
                 : 'Sin imagen, o elegí una de la galería.'}
           </span>
+
+          {image.restored && (
+            <span className="media-picker__hint media-picker__hint--restored">
+              Recuperamos la foto que habías elegido antes del recargo.
+            </span>
+          )}
         </div>
       </div>
 
