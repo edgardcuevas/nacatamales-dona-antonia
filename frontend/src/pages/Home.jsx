@@ -120,7 +120,7 @@ export default function Home() {
           </div>
           <div className="hero__art" aria-hidden="true">
             <div className="hero__plate" />
-            <Icon name="tamal" className="hero__tamal" />
+            <img src="/logo.svg" alt="" className="hero__logo" />
           </div>
         </div>
         <div className="hero__strip">

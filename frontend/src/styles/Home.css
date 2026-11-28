@@ -83,9 +83,18 @@
   box-shadow: 0 20px 34px rgba(0, 0, 0, 0.4), inset 0 0 0 7px #fffefb;
 }
 
-.hero__tamal {
+.hero__logo {
   position: absolute;
-  inset: 18%;
+  /* Medidas explicitas, no `inset`: en un elemento reemplazado como <img>,
+     `width: auto` con left+right resuelve al tamano intrinseco del SVG
+     (900x900) e ignora `right`, asi que el plato se salia del circulo. */
+  left: 12%;
+  top: 12%;
+  width: 76%;
+  height: 76%;
+  /* El SVG del plato es cuadrado con bandas transparentes arriba y abajo:
+     contain lo deja entero y centrado, sin deformar el dibujo. */
+  object-fit: contain;
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
 }
 
