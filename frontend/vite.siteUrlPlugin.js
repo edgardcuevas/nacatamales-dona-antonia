@@ -1,8 +1,12 @@
+import { canonicalPath } from './src/utils/canonicalPath.js'
+import { PAGES } from './src/seo/pages.js'
 import { normalizeSiteUrl } from './src/utils/normalizeSiteUrl.js'
 
-// Rutas publicas que entran al sitemap. /administracion queda fuera a
-// proposito: no debe indexarse y su HTML se sirve con noindex.
-const PUBLIC_ROUTES = ['/', '/menu', '/dia-a-dia', '/nosotros', '/contacto']
+// Rutas publicas que entran al sitemap. Salen de PAGES, la misma lista que
+// genera el HTML por ruta: el <loc> del sitemap y el canonical de cada pagina
+// no pueden divergir. /administracion queda fuera a proposito: no debe
+// indexarse y su HTML se sirve con noindex.
+export const PUBLIC_ROUTES = Object.values(PAGES).map((page) => page.path)
 
 export function buildRobotsTxt(siteUrl) {
   return [
@@ -19,8 +23,9 @@ export function buildRobotsTxt(siteUrl) {
 }
 
 export function buildSitemapXml(siteUrl) {
+  // Con barra final, igual que el canonical de cada pagina.
   const entries = PUBLIC_ROUTES.map(
-    (route) => `  <url><loc>${siteUrl}${route}</loc></url>`
+    (route) => `  <url><loc>${siteUrl}${canonicalPath(route)}</loc></url>`
   ).join('\n')
 
   return [

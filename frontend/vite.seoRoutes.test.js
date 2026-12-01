@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { PAGES, buildPageTitle } from './src/seo/pages.js'
-import { siteUrlPlugin } from './vite.siteUrlPlugin.js'
+import { canonicalPath } from './src/utils/canonicalPath.js'
+import { buildSitemapXml, siteUrlPlugin } from './vite.siteUrlPlugin.js'
 import { renderRouteHtml, routesWithOwnHtml } from './vite.seoRoutes.js'
 
 // El plugin se prueba contra el index.html real: si alguien reordena el <head>
@@ -43,16 +44,35 @@ describe('seoRoutesPlugin', () => {
   it('cada copia lleva su titulo, descripcion y canonical absolutos', () => {
     for (const page of routesWithOwnHtml()) {
       const html = renderRouteHtml(BUILT, page, SITE)
+      // Barra final: la misma URL que publica el sitemap.
+      const url = `${SITE}${canonicalPath(page.path)}`
 
       expect(title(html)).toBe(buildPageTitle(page))
       expect(metaContent(html, 'name', 'description')).toBe(page.description)
       expect(metaContent(html, 'property', 'og:title')).toBe(buildPageTitle(page))
       expect(metaContent(html, 'property', 'og:description')).toBe(page.description)
-      expect(metaContent(html, 'property', 'og:url')).toBe(`${SITE}${page.path}`)
+      expect(metaContent(html, 'property', 'og:url')).toBe(url)
       expect(metaContent(html, 'name', 'twitter:title')).toBe(buildPageTitle(page))
       expect(metaContent(html, 'name', 'twitter:description')).toBe(page.description)
-      expect(canonical(html)).toBe(`${SITE}${page.path}`)
+      expect(canonical(html)).toBe(url)
+      expect(url.endsWith('/')).toBe(true)
     }
+  })
+
+  // La regresion que importa: canonical con barra y sitemap sin ella (o al
+  // reves) parte cada pagina en dos URLs para Google. Aqui se comparan las
+  // dos fuentes de verdad, no cada una por su cuenta.
+  it('el canonical de cada copia coincide con su <loc> del sitemap', () => {
+    const locs = [...buildSitemapXml(SITE).matchAll(/<loc>([^<]*)<\/loc>/g)].map(
+      (match) => match[1]
+    )
+    const canonicals = routesWithOwnHtml().map((page) =>
+      canonical(renderRouteHtml(BUILT, page, SITE))
+    )
+    // La portada no tiene copia propia: su canonical es el de dist/index.html.
+    const home = canonical(siteUrlPlugin(SITE).transformIndexHtml(INDEX))
+
+    expect(locs).toEqual([home, ...canonicals])
   })
 
   it('no deja etiquetas duplicadas ni marcadores sin sustituir', () => {
@@ -102,8 +122,11 @@ describe('index.html', () => {
   it('deja contenido legible cuando no hay JavaScript', () => {
     expect(INDEX).toContain('<noscript>')
     expect(INDEX).toContain('Chinandega, Nicaragua')
-    expect(INDEX).toContain('href="/menu"')
-    expect(INDEX).toContain('href="/contacto"')
+    // Los enlaces usan la misma URL canonica con barra final.
+    expect(INDEX).toContain('href="/menu/"')
+    expect(INDEX).toContain('href="/dia-a-dia/"')
+    expect(INDEX).toContain('href="/nosotros/"')
+    expect(INDEX).toContain('href="/contacto/"')
   })
 })
 

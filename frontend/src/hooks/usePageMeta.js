@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useSettings } from '../context/useSettings'
-import { absoluteUrl } from '../utils/siteUrl'
+import { canonicalUrl } from '../utils/siteUrl'
 
 // Un solo hook para todo lo que cambia por pagina. El titulo es lo unico que
 // se ve en la pestaña; el resto existe para Google y para las vistas previas
@@ -71,8 +71,9 @@ export default function usePageMeta({
 
     const pageTitle = fullTitle || (title ? `${title} · ${businessName}` : businessName)
     // window.location y no useLocation: el canonical no debe arrastrar la
-    // query string (?category=tamales es la misma pagina que /menu).
-    const pageUrl = absoluteUrl(window.location.pathname)
+    // query string (?category=tamales es la misma pagina que /menu) y lleva
+    // barra final, igual que el del sitemap y el del HTML por ruta.
+    const pageUrl = canonicalUrl(window.location.pathname)
 
     document.title = pageTitle
     writeMeta('property', 'og:title', pageTitle)

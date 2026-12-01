@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { PAGES, buildPageTitle } from './src/seo/pages.js'
+import { canonicalPath } from './src/utils/canonicalPath.js'
 import { normalizeSiteUrl } from './src/utils/normalizeSiteUrl.js'
 
 // Una SPA entrega el mismo index.html en las cinco rutas, asi que el HTML que
@@ -69,7 +70,9 @@ export function replaceTag(html, key, replacement) {
 }
 
 export function renderRouteHtml(html, page, siteUrl) {
-  const url = `${siteUrl}${page.path}`
+  // Con barra final: el canonical, el og:url y el <loc> del sitemap son la
+  // misma URL, y la copia se sirve igual en /menu y en /menu/.
+  const url = `${siteUrl}${canonicalPath(page.path)}`
   const title = escapeHtml(buildPageTitle(page))
   const description = escapeAttribute(page.description)
 

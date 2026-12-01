@@ -36,6 +36,9 @@ describe('usePageMeta', () => {
       )
       .forEach((el) => el.remove())
     document.title = ''
+    // Las pruebas que cambian de ruta lo dejan como estaba para no arrastrar
+    // el pathname a las siguientes.
+    window.history.replaceState({}, '', '/')
   })
 
   it('compone el titulo con el nombre del negocio', () => {
@@ -73,6 +76,34 @@ describe('usePageMeta', () => {
     expect(meta('property', 'og:description')).toBe('Cómo llegar.')
     expect(meta('property', 'og:url')).toBe(`${SITE_URL}/`)
     expect(canonical()).toBe(`${SITE_URL}/`)
+  })
+
+  it('el canonical de una ruta interna lleva barra final', () => {
+    window.history.replaceState({}, '', '/menu')
+
+    renderPage({ title: 'Menú', description: 'El menú.' })
+
+    // La misma URL que publica el sitemap: si aqui faltara la barra, Google
+    // veria /menu y /menu/ como dos paginas.
+    expect(canonical()).toBe(`${SITE_URL}/menu/`)
+    expect(meta('property', 'og:url')).toBe(`${SITE_URL}/menu/`)
+  })
+
+  it('la raiz no acumula una segunda barra', () => {
+    window.history.replaceState({}, '', '/')
+
+    renderPage({ title: 'Inicio' })
+
+    expect(canonical()).toBe(`${SITE_URL}/`)
+    expect(canonical()).not.toBe(`${SITE_URL}//`)
+  })
+
+  it('la query no entra al canonical', () => {
+    window.history.replaceState({}, '', '/menu?category=tamales')
+
+    renderPage({ title: 'Menú' })
+
+    expect(canonical()).toBe(`${SITE_URL}/menu/`)
   })
 
   it('no escribe robots cuando la pagina es indexable', () => {

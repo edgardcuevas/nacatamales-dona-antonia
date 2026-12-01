@@ -1,5 +1,20 @@
 import { describe, expect, it, vi } from 'vitest'
-import { buildRobotsTxt, buildSitemapXml, siteUrlPlugin } from './vite.siteUrlPlugin.js'
+import { PAGES } from './src/seo/pages.js'
+import { canonicalPath } from './src/utils/canonicalPath.js'
+import {
+  PUBLIC_ROUTES,
+  buildRobotsTxt,
+  buildSitemapXml,
+  siteUrlPlugin,
+} from './vite.siteUrlPlugin.js'
+
+// Las URLs que publica el sitemap, sin el dominio. El mismo helper que usa
+// el plugin, para no reimplementar la regla en el test.
+function sitemapPaths(xml, siteUrl = 'https://sitio.test') {
+  return [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) =>
+    match[1].slice(siteUrl.length)
+  )
+}
 
 function collectAssets(plugin) {
   const assets = []
@@ -56,11 +71,35 @@ describe('siteUrlPlugin', () => {
     expect(robots).toContain('Sitemap: https://sitio.test/sitemap.xml')
 
     const sitemap = assets[1].source
-    expect(sitemap).toContain('<loc>https://sitio.test/menu</loc>')
-    expect(sitemap).toContain('<loc>https://sitio.test/dia-a-dia</loc>')
+    // Barra final, igual que el canonical de cada pagina.
+    expect(sitemap).toContain('<loc>https://sitio.test/menu/</loc>')
+    expect(sitemap).toContain('<loc>https://sitio.test/dia-a-dia/</loc>')
+    expect(sitemap).not.toContain('<loc>https://sitio.test/menu</loc>')
     expect(sitemap).not.toContain('/administracion')
     expect(sitemap.match(/<loc>/g)).toHaveLength(5)
     expect(sitemap.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true)
+  })
+})
+
+describe('rutas publicas', () => {
+  it('el sitemap sale de PAGES, no de una lista paralela', () => {
+    expect(PUBLIC_ROUTES).toEqual(Object.values(PAGES).map((page) => page.path))
+  })
+
+  it('no incluye el panel ni la 404', () => {
+    expect(PUBLIC_ROUTES).not.toContain('/administracion')
+    expect(PUBLIC_ROUTES).toHaveLength(5)
+  })
+
+  it('cada <loc> es exactamente la URL canonica de su ruta', () => {
+    const xml = buildSitemapXml('https://sitio.test')
+
+    expect(sitemapPaths(xml)).toEqual(PUBLIC_ROUTES.map((route) => canonicalPath(route)))
+    // Ninguna URL termina en un segmento sin barra (salvo la raiz, que ya la
+    // lleva): eso es lo que se indexaria distinto del canonical.
+    for (const path of sitemapPaths(xml)) {
+      expect(path.endsWith('/')).toBe(true)
+    }
   })
 })
 
