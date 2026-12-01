@@ -178,7 +178,23 @@ logs/
 3. **`eslint.config.js`**: bloque nuevo con `globals.node` para `vite.config.js` y `vite.siteUrlPlugin.js`, que ahora usan `process`. Sin eso, `npm run lint` fallaba por `no-undef`.
 4. Las claves sin dato del JSON-LD **se eliminan del objeto** (no quedan como `undefined`), así el objeto probado es exactamente el que se publica.
 
-**Nota honesta:** WhatsApp y Facebook **no ejecutan JS**. El único OG que verán es el estático de `index.html`. Lo dinámico es para Google.
+**Nota honesta:** WhatsApp y Facebook **no ejecutan JS**. Hasta la Etapa 2.1 solo veían el OG estático de `index.html`, es decir el de la portada, en cualquier enlace.
+
+### Etapa 2.1 — Un `index.html` por ruta y contenido sin JS (28/11/2026)
+
+**Por qué:** una SPA sirve el mismo `index.html` en `/`, `/menu`, `/nosotros`… Ese HTML declaraba `canonical` y `og:url` de la portada, así que un enlace a `/menu` se previsualizaba como la portada en WhatsApp y Bing, y Google recibía cinco URLs con el mismo canonical. `usePageMeta` lo corrige al ejecutar JS, pero eso deja fuera a todo el que no ejecuta JS.
+
+- [x] **`frontend/src/seo/pages.js`** es la única fuente de `title`, `description` y ruta de las cinco páginas públicas. La importan las páginas (`usePageMeta(PAGES.menu)`) y el build. Si los textos se separan, el HTML estático y el que pinta React divergen.
+- [x] **`frontend/vite.seoRoutes.js`** (`apply: 'build'`): en `closeBundle` lee `dist/index.html` y escribe `dist/menu/index.html`, `dist/dia-a-dia/index.html`, `dist/nosotros/index.html` y `dist/contacto/index.html` con el `<head>` de cada ruta. Solo toca el `<head>`; el cuerpo (el `div` de React) queda igual. Si una etiqueta desaparece de `index.html`, **el build falla** en vez de publicar copias con la descripción de la portada.
+- [x] **No requiere tocar Nginx.** `location /` ya usa `try_files $uri $uri/ /index.html`; el `$uri/` resuelve el directorio y sirve su `index.html`. Comprobado en producción: `GET /assets` (directorio sin `index.html`) responde **403 y no 301**, así que Nginx no redirige las rutas con barra ni sin ella. Si una copia no existiera, la petición cae al `index.html` de siempre.
+- [x] **`<noscript>` en `index.html`**: nombre del negocio, ciudad y enlaces a las cuatro páginas públicas, para el navegador sin JS. Viaja en las cinco copias.
+- [x] **Open Graph y Twitter completos** (`twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`), reescritos por ruta en el build y por `usePageMeta` al navegar.
+- [x] **Portada con título completo** (`Nacatamales de Doña Antonia · Chinandega, Nicaragua`): `usePageMeta` acepta `fullTitle` para no colgarle la marca dos veces.
+- [x] `robots.txt` añade `Disallow: /api/`.
+- [x] **Localidad sin dirección cargada**: `src/utils/businessLocation.js` declara `Chinandega, Nicaragua` (las coordenadas de settings caen ahí y el dueño nunca cargó calle). Se usa en el JSON-LD (`PostalAddress` con `addressLocality`/`addressRegion`/`addressCountry`, `servesCuisine`, `areaServed`, `currenciesAccepted`), en el pie y en la tarjeta de ubicación de `/contacto`. **No se inventa calle, barrio ni horario.**
+- [x] Encabezados: las tarjetas de `/nosotros` y los títulos de `/dia-a-dia` pasan de `h3` a `h2` (h1 → h2 sin saltos), con el mismo tamaño por CSS.
+
+**Terminado cuando:** `dist/<ruta>/index.html` existe para las cuatro rutas, cada uno con su canonical absoluto, y `curl -s https://HOST/menu | grep -o '<title>[^<]*'` devuelve el título del menú **sin ejecutar JS**.
 
 **Terminado cuando:** el build de despliegue falla sin `VITE_SITE_URL`, con la variable genera OG/canonical absolutos y `sitemap.xml`/`robots.txt`, y el panel expone `noindex`.
 
