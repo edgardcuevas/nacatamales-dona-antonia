@@ -4,8 +4,8 @@ import { absoluteUrl } from '../utils/siteUrl'
 
 // Un solo hook para todo lo que cambia por pagina. El titulo es lo unico que
 // se ve en la pestaña; el resto existe para Google y para las vistas previas
-// que si ejecutan JS (WhatsApp y Facebook no lo hacen: solo leen el HTML
-// estatico de index.html, y eso se resuelve en el build).
+// que si ejecutan JS (WhatsApp y Facebook no lo hacen: leen el HTML estatico,
+// y de eso se encarga vite.seoRoutes.js en el build).
 
 function findMeta(attribute, key) {
   return document.head.querySelector(`meta[${attribute}="${key}"]`)
@@ -42,7 +42,15 @@ function writeCanonical(href) {
   link.setAttribute('href', href)
 }
 
-export default function usePageMeta({ title = null, description = null, noindex = false } = {}) {
+export default function usePageMeta({
+  title = null,
+  description = null,
+  noindex = false,
+  // Titulo ya compuesto ("Marca · Ciudad"). Solo lo usa la portada, donde la
+  // marca va delante y no hay que colgarle el sufijo. El build aplica la
+  // misma regla con buildPageTitle() en src/seo/pages.js.
+  fullTitle = null,
+} = {}) {
   const { settings } = useSettings()
   const businessName = settings.businessName
 
@@ -56,10 +64,12 @@ export default function usePageMeta({ title = null, description = null, noindex 
       ogTitle: readContent(findMeta('property', 'og:title')),
       ogDescription: readContent(findMeta('property', 'og:description')),
       ogUrl: readContent(findMeta('property', 'og:url')),
+      twitterTitle: readContent(findMeta('name', 'twitter:title')),
+      twitterDescription: readContent(findMeta('name', 'twitter:description')),
       robots: readContent(findMeta('name', 'robots')),
     }
 
-    const pageTitle = title ? `${title} · ${businessName}` : businessName
+    const pageTitle = fullTitle || (title ? `${title} · ${businessName}` : businessName)
     // window.location y no useLocation: el canonical no debe arrastrar la
     // query string (?category=tamales es la misma pagina que /menu).
     const pageUrl = absoluteUrl(window.location.pathname)
@@ -68,6 +78,8 @@ export default function usePageMeta({ title = null, description = null, noindex 
     writeMeta('property', 'og:title', pageTitle)
     writeMeta('property', 'og:url', pageUrl)
     writeMeta('property', 'og:description', description)
+    writeMeta('name', 'twitter:title', pageTitle)
+    writeMeta('name', 'twitter:description', description)
     writeMeta('name', 'description', description)
     // noindex,follow: la pagina no se indexa pero sus enlaces siguen contando.
     writeMeta('name', 'robots', noindex ? 'noindex,follow' : null)
@@ -79,6 +91,8 @@ export default function usePageMeta({ title = null, description = null, noindex 
       writeMeta('property', 'og:title', previous.ogTitle)
       writeMeta('property', 'og:description', previous.ogDescription)
       writeMeta('property', 'og:url', previous.ogUrl)
+      writeMeta('name', 'twitter:title', previous.twitterTitle)
+      writeMeta('name', 'twitter:description', previous.twitterDescription)
       writeMeta('name', 'robots', previous.robots)
 
       const link = document.head.querySelector('link[rel="canonical"]')
@@ -90,5 +104,5 @@ export default function usePageMeta({ title = null, description = null, noindex 
         link.setAttribute('href', previous.canonical)
       }
     }
-  }, [title, description, noindex, businessName])
+  }, [title, description, noindex, businessName, fullTitle])
 }

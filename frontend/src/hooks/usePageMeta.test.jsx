@@ -29,8 +29,12 @@ function canonical() {
 describe('usePageMeta', () => {
   afterEach(() => {
     cleanup()
-    document.head.querySelectorAll('meta[name="robots"], link[rel="canonical"]').forEach((el) => el.remove())
-    document.head.querySelectorAll('meta[name="description"]').forEach((el) => el.remove())
+    document.head
+      .querySelectorAll(
+        'meta[name="robots"], link[rel="canonical"], meta[name="description"], ' +
+          'meta[name="twitter:title"], meta[name="twitter:description"]'
+      )
+      .forEach((el) => el.remove())
     document.title = ''
   })
 
@@ -46,6 +50,20 @@ describe('usePageMeta', () => {
 
     expect(document.title).toBe('Doña Antonia')
     expect(meta('property', 'og:title')).toBe('Doña Antonia')
+  })
+
+  it('usa el titulo completo de la portada sin colgarle la marca', () => {
+    renderPage({ fullTitle: 'Marca · Chinandega, Nicaragua', description: 'Inicio.' })
+
+    expect(document.title).toBe('Marca · Chinandega, Nicaragua')
+    expect(meta('property', 'og:title')).toBe('Marca · Chinandega, Nicaragua')
+  })
+
+  it('escribe tambien twitter:title y twitter:description', () => {
+    renderPage({ title: 'Menú', description: 'El menú del día.' })
+
+    expect(meta('name', 'twitter:title')).toBe('Menú · Doña Antonia')
+    expect(meta('name', 'twitter:description')).toBe('El menú del día.')
   })
 
   it('escribe description, og:url y canonical absolutos', () => {

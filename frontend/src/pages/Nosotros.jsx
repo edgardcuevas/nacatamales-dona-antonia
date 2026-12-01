@@ -4,13 +4,11 @@ import { Icon } from '../components/icons/Icons'
 import Reveal from '../components/Reveal/Reveal'
 import '../styles/Nosotros.css'
 import usePageMeta from '../hooks/usePageMeta'
+import { PAGES } from '../seo/pages'
 
 export default function Nosotros() {
   const { settings } = useSettings()
-  usePageMeta({
-    title: 'Nosotros',
-    description: 'La historia de Nacatamales de Doña Antonia: cocina casera, hoja de plátano e ingredientes frescos.',
-  })
+  usePageMeta(PAGES.nosotros)
 
   return (
     <div className="nosotros-page">
@@ -29,17 +27,17 @@ export default function Nosotros() {
       <Reveal as="section" className="nosotros-values" delay={90}>
         <Reveal className="nosotros-value">
           <Icon name="hoja" />
-          <h3>Ingredientes frescos</h3>
+          <h2>Ingredientes frescos</h2>
           <p>Compramos y preparamos cada día, sin dejar nada de un día para otro.</p>
         </Reveal>
         <Reveal className="nosotros-value" delay={60}>
           <Icon name="pot" />
-          <h3>Receta de familia</h3>
+          <h2>Receta de familia</h2>
           <p>La misma receta tradicional, cuidada con años de experiencia.</p>
         </Reveal>
         <Reveal className="nosotros-value" delay={120}>
           <Icon name="grill" />
-          <h3>Atención directa</h3>
+          <h2>Atención directa</h2>
           <p>Nos conocés por nuestro nombre, no somos una cadena más.</p>
         </Reveal>
       </Reveal>

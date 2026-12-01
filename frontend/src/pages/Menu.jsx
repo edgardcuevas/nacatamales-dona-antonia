@@ -8,6 +8,7 @@ import { formatPrice } from '../utils/price'
 import { imageSrcSet, optimizeImage } from '../utils/imageUrl'
 import '../styles/Menu.css'
 import usePageMeta from '../hooks/usePageMeta'
+import { PAGES } from '../seo/pages'
 
 function whatsappHref(whatsappNumber, productName) {
   if (!whatsappNumber) {
@@ -19,10 +20,7 @@ function whatsappHref(whatsappNumber, productName) {
 
 export default function Menu() {
   const { settings } = useSettings()
-  usePageMeta({
-    title: 'Menú',
-    description: 'El menú de Nacatamales de Doña Antonia: categorías, precios y disponibilidad al día.',
-  })
+  usePageMeta(PAGES.menu)
   const [searchParams, setSearchParams] = useSearchParams()
   const [categories, setCategories] = useState([])
   // Se guarda junto al slug al que pertenece: así "cargando" se deduce

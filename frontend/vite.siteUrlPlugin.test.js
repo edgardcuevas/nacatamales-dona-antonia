@@ -52,6 +52,7 @@ describe('siteUrlPlugin', () => {
 
     const robots = assets[0].source
     expect(robots).toContain('Disallow: /administracion')
+    expect(robots).toContain('Disallow: /api/')
     expect(robots).toContain('Sitemap: https://sitio.test/sitemap.xml')
 
     const sitemap = assets[1].source
@@ -66,7 +67,7 @@ describe('siteUrlPlugin', () => {
 describe('generadores de archivos', () => {
   it('robots.txt declara el sitemap del mismo dominio', () => {
     expect(buildRobotsTxt('https://sitio.test')).toBe(
-      'User-agent: *\nDisallow: /administracion\nAllow: /\n\nSitemap: https://sitio.test/sitemap.xml\n'
+      'User-agent: *\nDisallow: /administracion\nDisallow: /api/\nAllow: /\n\nSitemap: https://sitio.test/sitemap.xml\n'
     )
   })
 

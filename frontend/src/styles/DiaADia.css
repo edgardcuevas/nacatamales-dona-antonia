@@ -114,7 +114,7 @@
   padding: var(--sp-4) var(--sp-4) var(--sp-5);
 }
 
-.dia-post__body h3 {
+.dia-post__body h2 {
   font-size: var(--fs-md);
   margin-bottom: var(--sp-1);
 }

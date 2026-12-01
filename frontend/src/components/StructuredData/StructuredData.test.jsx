@@ -33,13 +33,24 @@ describe('buildRestaurantJsonLd', () => {
     expect(json.url).toBe('https://sitio.test/')
     expect(json.image).toBe('https://sitio.test/og-image.png')
     expect(json.telephone).toBe('+50588887777')
-    expect(json.address).toEqual({ '@type': 'PostalAddress', streetAddress: 'Barrio Central, Masaya' })
+    expect(json.address).toEqual({
+      '@type': 'PostalAddress',
+      streetAddress: 'Barrio Central, Masaya',
+      addressLocality: 'Chinandega',
+      addressRegion: 'Chinandega',
+      addressCountry: 'NI',
+    })
     expect(json.geo).toEqual({ '@type': 'GeoCoordinates', latitude: 11.97, longitude: -86.09 })
     expect(json.sameAs).toEqual([
       'https://facebook.com/nacatamales',
       'https://instagram.com/nacatamales',
     ])
     expect(json.hasMenu).toBe('https://sitio.test/menu')
+    expect(json.servesCuisine).toBe('Nicaragüense')
+    expect(json.areaServed).toEqual([
+      { '@type': 'City', name: 'Chinandega' },
+      { '@type': 'Country', name: 'Nicaragua' },
+    ])
   })
 
   it('nunca inventa un horario a partir del texto libre', () => {
@@ -49,14 +60,26 @@ describe('buildRestaurantJsonLd', () => {
     expect(json).not.toHaveProperty('openingHours')
   })
 
+  it('declara ciudad y pais aunque no haya calle cargada', () => {
+    const json = buildRestaurantJsonLd({ businessName: 'X' }, 'https://sitio.test')
+
+    expect(json.address).toEqual({
+      '@type': 'PostalAddress',
+      addressLocality: 'Chinandega',
+      addressRegion: 'Chinandega',
+      addressCountry: 'NI',
+    })
+    expect(json.address).not.toHaveProperty('streetAddress')
+  })
+
   it('omite los campos vacios en vez de publicarlos a null', () => {
     const json = buildRestaurantJsonLd({ businessName: 'X' }, '')
 
     expect(json).not.toHaveProperty('telephone')
-    expect(json).not.toHaveProperty('address')
     expect(json).not.toHaveProperty('geo')
     expect(json).not.toHaveProperty('sameAs')
     expect(json).not.toHaveProperty('url')
+    expect(json).not.toHaveProperty('image')
     expect(json).not.toHaveProperty('hasMenu')
   })
 })

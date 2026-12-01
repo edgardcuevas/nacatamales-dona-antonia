@@ -3,10 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nacatamales de Doña Antonia</title>
+    <!--
+      El build sustituye este <head> por el de cada ruta (vite.seoRoutes.js,
+      textos en src/seo/pages.js). Este bloque es el de la portada.
+    -->
+    <title>Nacatamales de Doña Antonia · Chinandega, Nicaragua</title>
     <meta
       name="description"
-      content="Nacatamales y fritanga tradicional de Doña Antonia. Mira el menú, el horario y cómo contactarnos."
+      content="Nacatamales y fritanga tradicional de Doña Antonia en Chinandega, Nicaragua. Mira el menú, el horario y cómo visitarnos o pedir por WhatsApp."
     />
 
     <!-- Crema de marca: la barra del navegador en iOS y Android -->
@@ -40,10 +44,10 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nacatamales de Doña Antonia" />
     <meta property="og:locale" content="es_NI" />
-    <meta property="og:title" content="Nacatamales de Doña Antonia" />
+    <meta property="og:title" content="Nacatamales de Doña Antonia · Chinandega, Nicaragua" />
     <meta
       property="og:description"
-      content="Nacatamales y fritanga tradicional, envueltos a mano en hoja de plátano y cocidos a fuego lento. Mira el menú y el horario."
+      content="Nacatamales y fritanga tradicional de Doña Antonia en Chinandega, Nicaragua. Mira el menú, el horario y cómo visitarnos o pedir por WhatsApp."
     />
     <meta property="og:url" content="__SITE_URL__/" />
     <meta property="og:image" content="__SITE_URL__/og-image.png" />
@@ -51,6 +55,13 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Logo de Nacatamales de Doña Antonia: plato con un nacatamal, café y fritanga sobre una cinta verde" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Nacatamales de Doña Antonia · Chinandega, Nicaragua" />
+    <meta
+      name="twitter:description"
+      content="Nacatamales y fritanga tradicional de Doña Antonia en Chinandega, Nicaragua. Mira el menú, el horario y cómo visitarnos o pedir por WhatsApp."
+    />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
+    <meta name="twitter:image:alt" content="Logo de Nacatamales de Doña Antonia: plato con un nacatamal, café y fritanga sobre una cinta verde" />
 
     <!--
       Fuentes por <link> y no con @import en el CSS: el @import encadena
@@ -66,6 +77,28 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      Sin JavaScript no hay React y el <div id="root"> queda vacio: para un
+      navegador viejo, un lector muy simple o un rastreador que no ejecuta JS
+      el sitio no decia absolutamente nada. Este bloque da el negocio, la
+      ciudad y los enlaces a las paginas publicas. Con JS activo el navegador
+      ignora el contenido de <noscript> por completo.
+    -->
+    <noscript>
+      <h1>Nacatamales de Doña Antonia</h1>
+      <p>
+        Nacatamales y fritanga tradicional, envueltos a mano en hoja de plátano
+        y cocidos a fuego lento, en Chinandega, Nicaragua. Para ver el menú, el
+        horario y los precios necesitas activar JavaScript en tu navegador.
+      </p>
+      <p>Páginas del sitio:</p>
+      <ul>
+        <li><a href="/menu">Menú de nacatamales y fritanga</a></li>
+        <li><a href="/dia-a-dia">Día a día: fotos y videos</a></li>
+        <li><a href="/nosotros">Nuestra historia</a></li>
+        <li><a href="/contacto">Contacto y ubicación</a></li>
+      </ul>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

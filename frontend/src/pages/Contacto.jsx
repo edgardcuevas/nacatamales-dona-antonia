@@ -4,8 +4,10 @@ import Reveal from '../components/Reveal/Reveal'
 import ScheduleBadge from '../components/ScheduleBadge/ScheduleBadge'
 import useOpenNow from '../hooks/useOpenNow'
 import { formatWhatsappNumber } from '../utils/phone'
+import { formatAddress } from '../utils/businessLocation'
 import '../styles/Contacto.css'
 import usePageMeta from '../hooks/usePageMeta'
+import { PAGES } from '../seo/pages'
 
 function whatsappHref(whatsappNumber) {
   if (!whatsappNumber) {
@@ -23,10 +25,7 @@ function mapEmbedSrc(latitude, longitude) {
 
 export default function Contacto() {
     const { settings, loadFailed, refreshSettings } = useSettings()
-  usePageMeta({
-    title: 'Contacto',
-    description: 'Dónde estamos y cuándo visitar Nacatamales de Doña Antonia: dirección, horario y cómo llegar.',
-  })
+  usePageMeta(PAGES.contacto)
   const waHref = whatsappHref(settings.whatsappNumber)
   const mapSrc = mapEmbedSrc(settings.latitude, settings.longitude)
   // En la pagina de contacto el estado abierto/cerrado evita el viaje en
@@ -113,15 +112,13 @@ export default function Contacto() {
           </div>
         )}
 
-        {settings.address && (
-          <div className="contacto-card">
-            <Icon name="pin" />
-            <div>
-              <strong>Nuestra ubicación</strong>
-              <span>{settings.address}</span>
-            </div>
+        <div className="contacto-card">
+          <Icon name="pin" />
+          <div>
+            <strong>Nuestra ubicación</strong>
+            <span>{formatAddress(settings.address)}</span>
           </div>
-        )}
+        </div>
       </Reveal>
 
       {mapSrc && (

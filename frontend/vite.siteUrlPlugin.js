@@ -8,6 +8,9 @@ export function buildRobotsTxt(siteUrl) {
   return [
     'User-agent: *',
     'Disallow: /administracion',
+    // La API responde JSON y no tiene nada que indexar. No esta detras de
+    // ninguna ruta publica, pero un rastreador puede llegar por /api/health.
+    'Disallow: /api/',
     'Allow: /',
     '',
     `Sitemap: ${siteUrl}/sitemap.xml`,

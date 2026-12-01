@@ -8,13 +8,11 @@ import { withCacheBuster } from '../utils/cacheBuster'
 import { imageSrcSet, optimizeImage } from '../utils/imageUrl'
 import '../styles/DiaADia.css'
 import usePageMeta from '../hooks/usePageMeta'
+import { PAGES } from '../seo/pages'
 
 export default function DiaADia() {
   const [items, setItems] = useState([])
-  usePageMeta({
-    title: 'Día a día',
-    description: 'Fotos y videos de Nacatamales de Doña Antonia: cómo se preparan y se sirven los nacatamales.',
-  })
+  usePageMeta(PAGES.diaADia)
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
   const [playingId, setPlayingId] = useState(null)
@@ -129,7 +127,7 @@ export default function DiaADia() {
 
             {(item.title || item.caption) && (
               <div className="dia-post__body">
-                {item.title && <h3>{item.title}</h3>}
+                {item.title && <h2>{item.title}</h2>}
                 {item.caption && <p>{item.caption}</p>}
               </div>
             )}

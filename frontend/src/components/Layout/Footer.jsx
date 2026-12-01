@@ -2,6 +2,7 @@ import { useSettings } from '../../context/useSettings'
 import ScheduleBadge from '../ScheduleBadge/ScheduleBadge'
 import useOpenNow from '../../hooks/useOpenNow'
 import { formatWhatsappNumber } from '../../utils/phone'
+import { formatAddress } from '../../utils/businessLocation'
 import './Footer.css'
 
 function mapsHref(latitude, longitude) {
@@ -61,17 +62,18 @@ export default function Footer() {
                 </a>
               </p>
             )}
-            {settings.address && (
-              <p>
-                {mapHref ? (
-                  <a href={mapHref} target="_blank" rel="noreferrer">
-                    {settings.address}
-                  </a>
-                ) : (
-                  settings.address
-                )}
-              </p>
-            )}
+            {/* La ciudad se muestra siempre, con o sin direccion cargada: es
+                el dato que Google contrasta con el JSON-LD y lo unico que
+                sostiene las busquedas "nacatamales en Chinandega". */}
+            <p>
+              {mapHref ? (
+                <a href={mapHref} target="_blank" rel="noreferrer">
+                  {formatAddress(settings.address)}
+                </a>
+              ) : (
+                formatAddress(settings.address)
+              )}
+            </p>
             {hasSocials && (
               <p className="site-footer__socials">
                 {settings.facebookUrl && (

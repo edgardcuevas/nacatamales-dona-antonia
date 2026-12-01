@@ -32,7 +32,9 @@ describe('iconos publicos', () => {
 
   it('cada archivo local referenciado en index.html existe en public/', () => {
     const html = readText('index.html')
-    const refs = [...html.matchAll(/(?:href|content)="(?:__SITE_URL__)?\/([\w.-]+)"/g)].map(
+    // Solo archivos con extension: el <noscript> enlaza rutas (/menu), que no
+    // viven en public/.
+    const refs = [...html.matchAll(/(?:href|content)="(?:__SITE_URL__)?\/([\w.-]+\.\w+)"/g)].map(
       (match) => match[1]
     )
 
