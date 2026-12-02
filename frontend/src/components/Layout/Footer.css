@@ -58,11 +58,42 @@
 .site-footer__bottom {
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
   padding-top: var(--sp-5);
   font-size: var(--fs-xs);
   color: var(--color-tinta-4);
   flex-wrap: wrap;
   gap: var(--sp-2);
+}
+
+.site-footer__credits {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-1);
+  text-align: right;
+}
+
+.site-footer__credits a,
+.site-footer__credit-links a {
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.72;
+  transition: opacity 160ms ease, color 160ms ease;
+}
+
+.site-footer__credits a:hover,
+.site-footer__credit-links a:hover {
+  color: var(--color-masa-solido);
+  opacity: 1;
+}
+
+.site-footer__credit-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-3);
+  font-size: 0.65rem;
 }
 
 /* Antes era max-width: 880px. La convencion del proyecto es min-width
@@ -72,5 +103,12 @@
   .site-footer__grid {
     grid-template-columns: 1fr;
     gap: var(--sp-5);
+  }
+
+  .site-footer__credits,
+  .site-footer__credit-links {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
   }
 }

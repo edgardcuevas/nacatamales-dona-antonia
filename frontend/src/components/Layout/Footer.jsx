@@ -91,7 +91,22 @@ export default function Footer() {
         </div>
         <div className="site-footer__bottom">
           <span>© {new Date().getFullYear()} {settings.businessName}</span>
-          <span>Todos los derechos reservados</span>
+          <div className="site-footer__credits">
+            <a
+              href="https://www.linkedin.com/in/edgardcuevas-dev/"
+              target="_blank"
+              rel="noreferrer"
+              title="Desarrollado integralmente por Edgard Cuevas | Diseño, desarrollo Full-Stack, infraestructura, despliegue y optimización web."
+            >
+              Desarrollo integral por Edgard Cuevas
+            </a>
+            <span className="site-footer__credit-links" aria-label="Contactar a Edgard Cuevas">
+              <a href="https://github.com/edgardcuevas" target="_blank" rel="noreferrer">GitHub</a>
+              <a href="https://www.linkedin.com/in/edgardcuevas-dev/" target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href="mailto:cuevasedgard45@gmail.com">Email</a>
+              <a href="https://wa.me/50583919131" target="_blank" rel="noreferrer">WhatsApp</a>
+            </span>
+          </div>
         </div>
       </div>
     </footer>
