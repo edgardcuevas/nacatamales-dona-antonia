@@ -46,3 +46,6 @@ temp/
 verify-*.js
 verify-*.txt
 vite.verify.config.js
+
+# Migraciones con datos reales
+migracion_datos.sql
