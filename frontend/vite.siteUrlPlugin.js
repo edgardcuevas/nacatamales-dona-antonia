@@ -12,9 +12,12 @@ export function buildRobotsTxt(siteUrl) {
   return [
     'User-agent: *',
     'Disallow: /administracion',
-    // La API responde JSON y no tiene nada que indexar. No esta detras de
-    // ninguna ruta publica, pero un rastreador puede llegar por /api/health.
+    // Los datos publicos del menu deben poder rastrearse. Este bloqueo general
+    // se exceptua solo para los endpoints publicos que necesita el frontend.
     'Disallow: /api/',
+    'Allow: /api/categories',
+    'Allow: /api/products',
+    'Allow: /api/settings',
     'Allow: /',
     '',
     `Sitemap: ${siteUrl}/sitemap.xml`,

@@ -68,6 +68,13 @@ describe('siteUrlPlugin', () => {
     const robots = assets[0].source
     expect(robots).toContain('Disallow: /administracion')
     expect(robots).toContain('Disallow: /api/')
+    expect(
+      robots.split('\n').filter((line) => line.startsWith('Allow: /api/'))
+    ).toEqual([
+      'Allow: /api/categories',
+      'Allow: /api/products',
+      'Allow: /api/settings',
+    ])
     expect(robots).toContain('Sitemap: https://sitio.test/sitemap.xml')
 
     const sitemap = assets[1].source
@@ -106,7 +113,7 @@ describe('rutas publicas', () => {
 describe('generadores de archivos', () => {
   it('robots.txt declara el sitemap del mismo dominio', () => {
     expect(buildRobotsTxt('https://sitio.test')).toBe(
-      'User-agent: *\nDisallow: /administracion\nDisallow: /api/\nAllow: /\n\nSitemap: https://sitio.test/sitemap.xml\n'
+      'User-agent: *\nDisallow: /administracion\nDisallow: /api/\nAllow: /api/categories\nAllow: /api/products\nAllow: /api/settings\nAllow: /\n\nSitemap: https://sitio.test/sitemap.xml\n'
     )
   })
 
