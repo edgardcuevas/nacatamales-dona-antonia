@@ -19,10 +19,10 @@ export const PAGES = {
   home: {
     path: '/',
     // La portada no cuelga la marca al final: ya empieza por ella. Es el unico
-    // titulo completo y por eso la ciudad cabe sin pasar de ~60 caracteres.
-    fullTitle: `${BRAND_NAME} · Chinandega, Nicaragua`,
+    // titulo completo y por eso la localidad cabe sin pasar de ~60 caracteres.
+    fullTitle: `${BRAND_NAME} · El Viejo, Chinandega`,
     description:
-      'Nacatamales y fritanga tradicional de Doña Antonia en Chinandega, Nicaragua. Mira el menú, el horario y cómo visitarnos o pedir por WhatsApp.',
+      'Nacatamales y fritanga tradicional de Doña Antonia en El Viejo, Chinandega, Nicaragua. Mira el menú, el horario y cómo visitarnos o pedir por WhatsApp.',
   },
   menu: {
     path: '/menu',
@@ -40,13 +40,13 @@ export const PAGES = {
     path: '/nosotros',
     title: 'Nuestra historia',
     description:
-      'La historia de Nacatamales de Doña Antonia: cocina casera en Chinandega, hoja de plátano, ingredientes frescos y receta de familia.',
+      'La historia de Nacatamales de Doña Antonia: cocina casera en El Viejo, Chinandega, hoja de plátano, ingredientes frescos y receta de familia.',
   },
   contacto: {
     path: '/contacto',
-    title: 'Contacto y ubicación en Chinandega',
+    title: 'Contacto y ubicación en El Viejo, Chinandega',
     description:
-      'Dónde estamos y cuándo visitarnos: horario, ubicación y WhatsApp de Nacatamales de Doña Antonia en Chinandega, Nicaragua.',
+      'Dónde estamos y cuándo visitarnos: horario, ubicación y WhatsApp de Nacatamales de Doña Antonia en El Viejo, Chinandega, Nicaragua.',
   },
 }
 

@@ -6,10 +6,9 @@ import { BUSINESS_LOCATION } from '../../utils/businessLocation'
 // partir de scheduleText (texto libre) seria peor que omitirlo, porque Google
 // contrasta los datos estructurados con lo que la pagina realmente muestra.
 //
-// La ciudad si se declara aunque settings.address venga vacia: sin localidad
-// el Restaurant no es un negocio local para Google, y es el dato que sostiene
-// las busquedas "nacatamales en Chinandega". No hay calle ni barrio que nadie
-// haya cargado, y no se inventa.
+// La localidad se declara aunque settings.address venga vacia: sin localidad
+// el Restaurant no es un negocio local para Google. No hay calle ni barrio
+// que nadie haya cargado, y no se inventa.
 // Vive fuera del componente para no romper react-refresh/only-export-components.
 export function buildRestaurantJsonLd(settings, siteUrl = SITE_URL) {
   const sameAs = [settings.facebookUrl, settings.instagramUrl].filter(Boolean)

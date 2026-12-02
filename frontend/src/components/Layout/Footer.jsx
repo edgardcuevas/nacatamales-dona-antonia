@@ -62,9 +62,8 @@ export default function Footer() {
                 </a>
               </p>
             )}
-            {/* La ciudad se muestra siempre, con o sin direccion cargada: es
-                el dato que Google contrasta con el JSON-LD y lo unico que
-                sostiene las busquedas "nacatamales en Chinandega". */}
+            {/* La localidad se muestra siempre, con o sin direccion cargada:
+                es el dato que Google contrasta con el JSON-LD. */}
             <p>
               {mapHref ? (
                 <a href={mapHref} target="_blank" rel="noreferrer">

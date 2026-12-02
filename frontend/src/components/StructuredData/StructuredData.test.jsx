@@ -36,7 +36,7 @@ describe('buildRestaurantJsonLd', () => {
     expect(json.address).toEqual({
       '@type': 'PostalAddress',
       streetAddress: 'Barrio Central, Masaya',
-      addressLocality: 'Chinandega',
+      addressLocality: 'El Viejo',
       addressRegion: 'Chinandega',
       addressCountry: 'NI',
     })
@@ -48,7 +48,7 @@ describe('buildRestaurantJsonLd', () => {
     expect(json.hasMenu).toBe('https://sitio.test/menu')
     expect(json.servesCuisine).toBe('Nicaragüense')
     expect(json.areaServed).toEqual([
-      { '@type': 'City', name: 'Chinandega' },
+      { '@type': 'City', name: 'El Viejo' },
       { '@type': 'Country', name: 'Nicaragua' },
     ])
   })
@@ -65,7 +65,7 @@ describe('buildRestaurantJsonLd', () => {
 
     expect(json.address).toEqual({
       '@type': 'PostalAddress',
-      addressLocality: 'Chinandega',
+      addressLocality: 'El Viejo',
       addressRegion: 'Chinandega',
       addressCountry: 'NI',
     })

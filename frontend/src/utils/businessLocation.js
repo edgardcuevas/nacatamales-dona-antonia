@@ -1,24 +1,22 @@
-// La ciudad no viene de /api/settings: el dueno carga las coordenadas del
-// mapa (12.665436, -87.175908) y el telefono, pero deja la direccion vacia.
-// Google necesita una localidad para el negocio local y las coordenadas caen
-// en Chinandega, asi que ese dato se declara una sola vez aqui y se usa en el
-// JSON-LD, en el pie y en la pagina de contacto.
+// La localidad no viene de /api/settings: el dueno carga las coordenadas del
+// mapa y el telefono, pero deja la direccion vacia. Este dato se declara una
+// sola vez aqui y se usa en el JSON-LD, en el pie y en la pagina de contacto.
 //
 // Si el negocio se muda, cambia este objeto: es el unico sitio donde esta.
-// No inventa una direccion: no hay calle ni barrio, solo ciudad y pais.
+// No inventa una direccion: no hay calle ni barrio, solo localidad y pais.
 export const BUSINESS_LOCATION = Object.freeze({
-  locality: 'Chinandega',
+  locality: 'El Viejo',
   region: 'Chinandega',
   country: 'NI',
   countryName: 'Nicaragua',
 })
 
-// "Chinandega, Nicaragua" para texto visible.
+// "El Viejo, Chinandega, Nicaragua" para texto visible.
 export function formatLocality() {
-  return `${BUSINESS_LOCATION.locality}, ${BUSINESS_LOCATION.countryName}`
+  return `${BUSINESS_LOCATION.locality}, ${BUSINESS_LOCATION.region}, ${BUSINESS_LOCATION.countryName}`
 }
 
-// "Direccion, Chinandega, Nicaragua" cuando el dueno si cargo una direccion.
+// Anade la direccion solo cuando el dueno la haya cargado.
 export function formatAddress(streetAddress) {
   return streetAddress ? `${streetAddress}, ${formatLocality()}` : formatLocality()
 }

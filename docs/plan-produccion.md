@@ -189,9 +189,9 @@ logs/
 - [x] **No requiere tocar Nginx.** `location /` ya usa `try_files $uri $uri/ /index.html`; el `$uri/` resuelve el directorio y sirve su `index.html`. Comprobado en producción: `GET /assets` (directorio sin `index.html`) responde **403 y no 301**, así que Nginx no redirige las rutas con barra ni sin ella. Si una copia no existiera, la petición cae al `index.html` de siempre.
 - [x] **`<noscript>` en `index.html`**: nombre del negocio, ciudad y enlaces a las cuatro páginas públicas, para el navegador sin JS. Viaja en las cinco copias.
 - [x] **Open Graph y Twitter completos** (`twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`), reescritos por ruta en el build y por `usePageMeta` al navegar.
-- [x] **Portada con título completo** (`Nacatamales de Doña Antonia · Chinandega, Nicaragua`): `usePageMeta` acepta `fullTitle` para no colgarle la marca dos veces.
+- [x] **Portada con título completo** (`Nacatamales de Doña Antonia · El Viejo, Chinandega`): `usePageMeta` acepta `fullTitle` para no colgarle la marca dos veces.
 - [x] `robots.txt` añade `Disallow: /api/`.
-- [x] **Localidad sin dirección cargada**: `src/utils/businessLocation.js` declara `Chinandega, Nicaragua` (las coordenadas de settings caen ahí y el dueño nunca cargó calle). Se usa en el JSON-LD (`PostalAddress` con `addressLocality`/`addressRegion`/`addressCountry`, `servesCuisine`, `areaServed`, `currenciesAccepted`), en el pie y en la tarjeta de ubicación de `/contacto`. **No se inventa calle, barrio ni horario.**
+- [x] **Localidad sin dirección cargada**: `src/utils/businessLocation.js` declara `El Viejo, Chinandega, Nicaragua`; se usa en el JSON-LD (`PostalAddress` con `addressLocality`/`addressRegion`/`addressCountry`, `servesCuisine`, `areaServed`, `currenciesAccepted`), en el pie y en la tarjeta de ubicación de `/contacto`. **No se inventa calle, barrio ni horario.**
 - [x] Encabezados: las tarjetas de `/nosotros` y los títulos de `/dia-a-dia` pasan de `h3` a `h2` (h1 → h2 sin saltos), con el mismo tamaño por CSS.
 
 **Terminado cuando:** `dist/<ruta>/index.html` existe para las cuatro rutas, cada uno con su canonical absoluto, y `curl -s https://HOST/menu | grep -o '<title>[^<]*'` devuelve el título del menú **sin ejecutar JS**.

@@ -56,10 +56,10 @@ describe('usePageMeta', () => {
   })
 
   it('usa el titulo completo de la portada sin colgarle la marca', () => {
-    renderPage({ fullTitle: 'Marca · Chinandega, Nicaragua', description: 'Inicio.' })
+    renderPage({ fullTitle: 'Marca · El Viejo, Chinandega', description: 'Inicio.' })
 
-    expect(document.title).toBe('Marca · Chinandega, Nicaragua')
-    expect(meta('property', 'og:title')).toBe('Marca · Chinandega, Nicaragua')
+    expect(document.title).toBe('Marca · El Viejo, Chinandega')
+    expect(meta('property', 'og:title')).toBe('Marca · El Viejo, Chinandega')
   })
 
   it('escribe tambien twitter:title y twitter:description', () => {

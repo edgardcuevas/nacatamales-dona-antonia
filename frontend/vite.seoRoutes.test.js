@@ -117,11 +117,16 @@ describe('index.html', () => {
     ]) {
       expect(metaContent(INDEX, attribute, key), `${key} sin contenido`).toBeTruthy()
     }
+
+    expect(metaContent(INDEX, 'property', 'og:title')).toBe(buildPageTitle(PAGES.home))
+    expect(metaContent(INDEX, 'property', 'og:description')).toBe(PAGES.home.description)
+    expect(metaContent(INDEX, 'name', 'twitter:title')).toBe(buildPageTitle(PAGES.home))
+    expect(metaContent(INDEX, 'name', 'twitter:description')).toBe(PAGES.home.description)
   })
 
   it('deja contenido legible cuando no hay JavaScript', () => {
     expect(INDEX).toContain('<noscript>')
-    expect(INDEX).toContain('Chinandega, Nicaragua')
+    expect(INDEX).toContain('El Viejo, Chinandega, Nicaragua')
     // Los enlaces usan la misma URL canonica con barra final.
     expect(INDEX).toContain('href="/menu/"')
     expect(INDEX).toContain('href="/dia-a-dia/"')
@@ -137,7 +142,7 @@ describe('buildPageTitle', () => {
 
   it('respeta el titulo completo de la portada', () => {
     expect(buildPageTitle(PAGES.home, 'Marca')).toBe(
-      'Nacatamales de Doña Antonia · Chinandega, Nicaragua'
+      'Nacatamales de Doña Antonia · El Viejo, Chinandega'
     )
   })
 
